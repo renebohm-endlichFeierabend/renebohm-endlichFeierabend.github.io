@@ -120,7 +120,7 @@ Die Vorlage `deploy/website.env.vorlage` enthält alle neuen Zeilen; eine besteh
 |---|---|
 | `STRIPE_SECRET_KEY` | zuerst der **Test**-Schlüssel `sk_test_…` (besser: eingeschränkter Schlüssel `rk_test_…` mit Schreibrecht auf Checkout Sessions und Subscriptions, Leserecht auf Prices und Charges) |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` des Webhook-Endpunkts (von bohm aus dem Dashboard) |
-| `STRIPE_PRICE_MOODLE_KURSE_MIT_KI`, `STRIPE_PRICE_KURS_DIFFERENZIEREN`, `STRIPE_PRICE_KURS_ELTERNBRIEFE`, `STRIPE_PRICE_PAKET_ALLE_3` (`STRIPE_PRICE_ABO_ALLE_KURSE` erst, wenn das Abo sichtbar wird) | Preis-IDs `price_…` |
+| `STRIPE_PRICE_MOODLE_KURSE_MIT_KI`, `STRIPE_PRICE_KURS_DIFFERENZIEREN`, `STRIPE_PRICE_KURS_ELTERNBRIEFE`, `STRIPE_PRICE_PAKET_ALLE_3`, `STRIPE_PRICE_PAKET_ALLE_4`, `STRIPE_PRICE_KURS_KLAUSUREN` (`STRIPE_PRICE_ABO_ALLE_KURSE` erst, wenn das Abo sichtbar wird) | Preis-IDs `price_…` |
 | `MOODLE_KURSSHOP_TOKEN` | aus `/var/lib/moodle-kursbau/.kursshop-token` |
 | `MOODLE_ABO_KOHORTE_ID` | `1` (ID der Kohorte `abo-alle-kurse` laut root; zum Entfernen nötig, `core_cohort_delete_cohort_members` will die ID) |
 | `KURSSHOP_ADMIN_MAIL` | Adresse von bohm für Meldungen |
@@ -250,3 +250,8 @@ enthaltenen Moodle-Kurse ein (`kurs_ids`), eine Erstattung oder Rückbuchung tr�
 („Du sparst 11 €“) wird aus den Einzelpreisen berechnet; auf `/kurse/` steht das Paket vor den Einzelkursen. Eine
 Anrechnung bereits gekaufter Einzelkurse gibt es nicht (Hinweis in `paket_hinweis`). Sichtbar erst, wenn alle drei
 Kurse abgenommen sind: dann `sichtbar: true` und den statischen Rückfall in `kurse/index.html` ergänzen.
+
+**Seit 28.11.2026 (bohm):** Paket „Alle 4 Kurse“ für 45 € (`paket-alle-4`, Moodle 31, 36, 37, 39) ersetzt „Alle 3 Kurse“
+(`paket-alle-3`: sichtbar false, bleibt aktiv, damit Webhooks und Erstattungen alter Käufe funktionieren).
+Klausurkurs einzeln 19 € (`klausuren-mit-ki`, Moodle 39). „Moodle-Kurse mit KI“ schreibt in den Produktkurs 31 ein
+(nicht 32 = Testkurs der Kurswerkstatt); der Shop öffnet erst mit KURSSHOP_AKTIV und Stripe live.
