@@ -32,7 +32,7 @@ function ModuleCard({ icon, title, subtitle, onClick, badge }: ModuleCardProps) 
 
 export default function Home() {
   const navigate = useNavigate();
-  const { classes, todos, videos, meditationSessions, plannedExams, yogaFlows, driveConfig, syncStatus } = useStore();
+  const { classes, todos, videos, meditationSessions, plannedExams, yogaFlows, driveConfig, onedriveKonto, syncStatus } = useStore();
 
   const openTodos = todos.filter((t) => !t.done).length;
   const totalMedMinutes = Math.round(meditationSessions.reduce((s, m) => s + m.durationSeconds, 0) / 60);
@@ -45,7 +45,7 @@ export default function Home() {
           <p className="text-stone-500 text-sm mt-1">Was möchtest du heute tun?</p>
         </div>
         <div className="flex items-center gap-2">
-          {(driveConfig || COCKPIT) && (
+          {(driveConfig || onedriveKonto || COCKPIT) && (
             <div className={`w-2 h-2 rounded-full mt-1 ${
               syncStatus === 'idle' ? 'bg-emerald-400' :
               syncStatus === 'syncing' ? 'bg-amber-400 animate-pulse' :
@@ -53,7 +53,7 @@ export default function Home() {
             }`} title={syncStatus} />
           )}
           <button onClick={() => navigate('/settings')} className="p-2 text-stone-400 min-h-[44px] min-w-[44px] flex items-center justify-center">
-            {driveConfig && !COCKPIT ? <Cloud size={20} /> : <Settings size={20} />}
+            {(driveConfig || onedriveKonto) && !COCKPIT ? <Cloud size={20} /> : <Settings size={20} />}
           </button>
         </div>
       </div>
