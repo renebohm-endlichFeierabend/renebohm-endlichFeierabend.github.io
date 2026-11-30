@@ -4,6 +4,7 @@ import { useStore } from '../data/store';
 import { COCKPIT } from '../data/serverSync';
 import { toDateKey } from '../data/dates';
 import TodayPanel from '../components/TodayPanel';
+import InstallHinweis from '../components/InstallHinweis';
 
 interface ModuleCardProps {
   icon: React.ReactNode;
@@ -57,6 +58,8 @@ export default function Home() {
           </button>
         </div>
       </div>
+
+      {!COCKPIT && <InstallHinweis />}
 
       <TodayPanel />
 
