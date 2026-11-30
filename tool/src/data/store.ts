@@ -3,12 +3,18 @@ import type { AppData, Class, Todo, Video, MeditationSession, DriveConfig, Plann
 import { loadAppData, saveAppData, loadDriveConfig, saveDriveConfig, clearDriveConfig, normalizeAppData, DEFAULT_SETTINGS } from './db';
 import { syncToDrive, loadFromDrive } from './driveSync';
 import { COCKPIT, holeVomServer, schreibeAufServer, hatInhalt } from './serverSync';
+import {
+  anmeldung as onedriveAnmeldung, rueckkehrVerarbeiten, holeAusOneDrive, schreibeInOneDrive, stillErneuern,
+  abmelden as onedriveAbmelden, AnmeldungNoetig, ERSTABGLEICH,
+} from './onedriveSync';
 
 interface AppStore extends AppData {
   loading: boolean;
   driveConfig: DriveConfig | null;
   syncStatus: 'idle' | 'syncing' | 'error' | 'offline';
   pendingSync: boolean;
+  onedriveKonto: string | null;      // angemeldetes Schulkonto (OneDrive-Abgleich), sonst null
+  onedriveHinweis: string;           // '' | 'anmelden' | Fehlermeldung
 
   init: () => Promise<void>;
   setClasses: (classes: Class[]) => void;
@@ -23,6 +29,7 @@ interface AppStore extends AppData {
   connectDrive: (config: DriveConfig) => Promise<void>;
   disconnectDrive: () => Promise<void>;
   syncNow: () => Promise<void>;
+  disconnectOneDrive: () => void;
 }
 
 let syncTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -42,6 +49,8 @@ export const useStore = create<AppStore>((set, get) => ({
   driveConfig: null,
   syncStatus: 'idle',
   pendingSync: false,
+  onedriveKonto: null,
+  onedriveHinweis: '',
 
   init: async () => {
     const [data, driveConfig] = await Promise.all([loadAppData(), loadDriveConfig()]);
@@ -56,9 +65,16 @@ export const useStore = create<AppStore>((set, get) => ({
       window.addEventListener('online', nachholen);
       return;
     }
-    set({ ...data, driveConfig: driveConfig ?? null, loading: false });
+    const rueck = await rueckkehrVerarbeiten();
+    set({ ...data, driveConfig: driveConfig ?? null, loading: false,
+          onedriveKonto: onedriveAnmeldung()?.konto ?? null, onedriveHinweis: rueck.fehler ?? '' });
 
-    if (driveConfig?.accessToken && navigator.onLine) {
+    if (onedriveAnmeldung()) {
+      if (navigator.onLine) await get().syncNow();
+      const nachholen = () => { if (document.visibilityState === 'visible') get().syncNow(); };
+      document.addEventListener('visibilitychange', nachholen);
+      window.addEventListener('online', nachholen);
+    } else if (driveConfig?.accessToken && navigator.onLine) {
       get().syncNow();
     }
   },
@@ -95,10 +111,21 @@ export const useStore = create<AppStore>((set, get) => ({
       syncTimeout = setTimeout(() => get().syncNow(), 1500);
       return;
     }
+    if (get().onedriveKonto) {
+      set({ pendingSync: true });
+      if (syncTimeout) clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(() => get().syncNow(), 2000);
+      return;
+    }
     if (get().driveConfig?.accessToken) {
       if (syncTimeout) clearTimeout(syncTimeout);
       syncTimeout = setTimeout(() => get().syncNow(), 5000);
     }
+  },
+
+  disconnectOneDrive: () => {
+    onedriveAbmelden();
+    set({ onedriveKonto: null, onedriveHinweis: '', syncStatus: 'idle' });
   },
 
   connectDrive: async (config) => {
@@ -131,6 +158,10 @@ export const useStore = create<AppStore>((set, get) => ({
       } catch {
         set({ syncStatus: navigator.onLine ? 'error' : 'offline' });
       }
+      return;
+    }
+    if (get().onedriveKonto) {
+      await onedriveAbgleich(get, set);
       return;
     }
     const { driveConfig } = get();
@@ -191,4 +222,50 @@ function aktuellerStand(s: AppStore): AppData {
     yogaFlows: s.yogaFlows,
     settings: s.settings,
   };
+}
+
+type Get = () => AppStore;
+type Set = (teil: Partial<AppStore>) => void;
+
+/** Abgleich mit der Datei im OneDrive: der neuere Stand (lastModified) gewinnt, ein leerer nie. */
+async function onedriveAbgleich(get: Get, set: Set, versuch = 0): Promise<void> {
+  if (!navigator.onLine) { set({ syncStatus: 'offline' }); return; }
+  set({ syncStatus: 'syncing' });
+  try {
+    const lokal = aktuellerStand(get());
+    const remote = await holeAusOneDrive();
+    let nehmeRemote = !!remote && (remote.daten.lastModified > lokal.lastModified || !hatInhalt(lokal));
+    const erst = sessionStorage.getItem(ERSTABGLEICH);
+    sessionStorage.removeItem(ERSTABGLEICH);
+    if (erst && remote && hatInhalt(lokal) && hatInhalt(remote.daten) && remote.daten.lastModified !== lokal.lastModified) {
+      // Erste Verbindung dieses Geräts, und beide Seiten haben Daten: nicht still entscheiden.
+      nehmeRemote = window.confirm(
+        `Im OneDrive liegt schon ein Notenbuch (Stand ${new Date(remote.daten.lastModified).toLocaleString('de-DE')}, ` +
+        `${remote.daten.classes?.length ?? 0} Klassen).\nAuf diesem Gerät: Stand ${new Date(lokal.lastModified).toLocaleString('de-DE')}, ` +
+        `${lokal.classes.length} Klassen.\n\nOK: den Stand aus OneDrive übernehmen (dieses Gerät wird ersetzt).\n` +
+        `Abbrechen: den Stand dieses Geräts nach OneDrive hochladen.`);
+      if (!nehmeRemote) lokal.lastModified = new Date().toISOString();
+    }
+    if (remote && nehmeRemote) {
+      const neu = normalizeAppData(remote.daten);
+      set(neu);
+      await saveAppData(neu);
+    } else if (hatInhalt(lokal) && (!remote || lokal.lastModified !== remote.daten.lastModified)) {
+      if (lokal.lastModified !== get().lastModified) { set({ lastModified: lokal.lastModified }); await saveAppData(lokal); }
+      const ergebnis = await schreibeInOneDrive(lokal, remote?.eTag ?? null);
+      if (ergebnis === 'konflikt') {
+        // Ein anderes Gerät hat zwischendurch geschrieben: neu lesen und noch einmal entscheiden.
+        if (versuch < 2) return onedriveAbgleich(get, set, versuch + 1);
+        throw new Error('OneDrive-Datei wurde gleichzeitig geändert');
+      }
+    }
+    set({ syncStatus: 'idle', pendingSync: false, onedriveHinweis: '' });
+  } catch (e) {
+    if (e instanceof AnmeldungNoetig) {
+      if (await stillErneuern()) return;          // kurze Weiterleitung zur Microsoft-Anmeldung
+      set({ syncStatus: 'error', onedriveHinweis: 'anmelden' });
+      return;
+    }
+    set({ syncStatus: navigator.onLine ? 'error' : 'offline', onedriveHinweis: e instanceof Error ? e.message : String(e) });
+  }
 }

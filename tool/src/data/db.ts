@@ -1,6 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { AppData, AppSettings, DriveConfig } from '../types';
-import { COCKPIT } from './serverSync';
 
 const DB_NAME = 'lehrer-tool';
 const DB_VERSION = 1;
@@ -53,7 +52,8 @@ export async function saveAppData(data: AppData): Promise<void> {
   // Im Cockpit bleibt der Zeitstempel des Stands erhalten: Er entscheidet beim Abgleich mit
   // dem Server, welcher Stand neuer ist. Ein Neustempeln beim bloßen Zwischenspeichern
   // ließe jeden vom Server geholten Stand wieder als „lokal neuer“ erscheinen.
-  const lastModified = COCKPIT && data.lastModified ? data.lastModified : new Date().toISOString();
+  // Seit 2026-11-30 gilt das auch für den OneDrive-Abgleich, also immer: saveData stempelt selbst neu.
+  const lastModified = data.lastModified || new Date().toISOString();
   await db.put('appData', { ...data, lastModified }, 'main');
 }
 

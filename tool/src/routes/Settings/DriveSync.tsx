@@ -7,10 +7,12 @@ import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import { normalizeAppData } from '../../data/db';
 import { requestGoogleToken, isTokenValid } from '../../data/auth';
+import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
 
 export default function DriveSyncSettings() {
   const navigate = useNavigate();
-  const { driveConfig, syncStatus, connectDrive, disconnectDrive, syncNow, settings, setSettings, saveData } = useStore();
+  const { driveConfig, syncStatus, connectDrive, disconnectDrive, syncNow, settings, setSettings, saveData,
+    onedriveKonto, onedriveHinweis, disconnectOneDrive } = useStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState('');
   const [clientId, setClientId] = useState(driveConfig?.clientId ?? '');
@@ -116,6 +118,47 @@ export default function DriveSyncSettings() {
           </button>
         </div>
         ) : (
+        <>
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+          <div className="flex items-center gap-3 mb-4">
+            {onedriveKonto && syncStatus !== 'error' ? <Cloud size={24} className="text-emerald-600" /> : <CloudOff size={24} className="text-stone-400" />}
+            <div>
+              <div className="font-medium text-stone-800">OneDrive (Schulkonto)</div>
+              {onedriveKonto ? (
+                <div className="text-xs text-emerald-600 flex items-center gap-1"><Check size={10} />Verbunden als {onedriveKonto}</div>
+              ) : (
+                <div className="text-xs text-stone-500">Alle Geräte mit demselben Stand: Handy, PC, iPad.</div>
+              )}
+            </div>
+            {onedriveKonto && syncStatusLabel && (
+              <span className={`ml-auto text-xs ${syncStatus === 'error' ? 'text-red-500' : 'text-stone-400'}`}>{syncStatusLabel}</span>
+            )}
+          </div>
+          {onedriveHinweis && onedriveHinweis !== 'anmelden' && <p className="text-xs text-red-600 mb-3">{onedriveHinweis}</p>}
+          {!ONEDRIVE_EINGERICHTET ? (
+            <p className="text-xs text-stone-500">Noch nicht eingerichtet (App-Registrierung fehlt).</p>
+          ) : !onedriveKonto || onedriveHinweis === 'anmelden' ? (
+            <>
+              {onedriveHinweis === 'anmelden' && <p className="text-xs text-stone-600 mb-3">Die Anmeldung ist abgelaufen (Microsoft erlaubt höchstens einen Tag). Die Daten auf diesem Gerät bleiben erhalten.</p>}
+              <button onClick={() => onedriveAnmelden(false)} className="w-full py-3 bg-stone-800 text-stone-50 rounded-xl font-medium text-sm min-h-[48px]">
+                {onedriveKonto ? 'Neu anmelden' : 'Mit Schulkonto verbinden'}
+              </button>
+              {!onedriveKonto && <p className="text-xs text-stone-400 mt-2">Die Noten liegen dann als eine Datei im Ordner „Apps“ deines OneDrive.</p>}
+            </>
+          ) : (
+            <div className="flex gap-2">
+              <button onClick={() => syncNow()} disabled={syncStatus === 'syncing'}
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-stone-100 rounded-xl text-stone-700 text-sm font-medium disabled:opacity-40 min-h-[44px]">
+                <RefreshCw size={16} className={syncStatus === 'syncing' ? 'animate-spin' : ''} />Jetzt abgleichen
+              </button>
+              <button onClick={() => { if (confirm('OneDrive trennen? Die Daten auf diesem Gerät und im OneDrive bleiben erhalten.')) disconnectOneDrive(); }}
+                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 rounded-xl text-red-700 text-sm font-medium min-h-[44px]">
+                <LogOut size={16} />Trennen
+              </button>
+            </div>
+          )}
+        </div>
+        {!onedriveKonto && (
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
           <div className="flex items-center gap-3 mb-4">
             {isConnected ? <Cloud size={24} className="text-emerald-600" /> : <CloudOff size={24} className="text-stone-400" />}
@@ -182,6 +225,8 @@ export default function DriveSyncSettings() {
           )}
         </div>
         )}
+        </>
+        )}
 
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
           <div className="text-sm font-medium text-stone-800 mb-1">Zeugnisnote: Gewichtung</div>
@@ -225,7 +270,7 @@ export default function DriveSyncSettings() {
             ) : (
               <>
                 <p>Daten werden lokal im Browser (IndexedDB) gespeichert.</p>
-                <p>Mit Google Drive Sync werden alle Geräte synchronisiert.</p>
+                <p>Mit OneDrive (Schulkonto) oder Google Drive werden alle Geräte abgeglichen.</p>
               </>
             )}
           </div>
