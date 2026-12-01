@@ -6,6 +6,19 @@ import { useStore } from '../../data/store';
 import { getCurrentSchoolYear, getCurrentTerm, getTermData, formatGrade, gradeColorClass, roundToGrade } from './gradeUtils';
 import { quartalsnote, zeitraumName, somiQuartale } from './somi';
 import { leseNamensliste, schuelerAus } from '../../data/klassenvorlagen';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_KLASSE: TourSchritt[] = [
+  { ziel: 'halbjahr', titel: 'Halbjahr', text: 'Jede Note gehört zu einem Halbjahr. Hier wechselst du zwischen den Halbjahren; neue Noten landen im gewählten.' },
+  { ziel: 'somi-arten', titel: 'Sonstige Leistungen', text: 'Lege fest, welche Arten es in diesem Kurs gibt (Mitarbeit, Test, Video …) und wie stark sie im SoMi-Schnitt zählen. Ohne Einstellung zählt jede SoMi-Note gleich.' },
+  { ziel: 'somi-tag', titel: 'SoMi-Tag', text: 'Nach der Stunde: Bezeichnung wählen, dann alle nacheinander mit einem Tipp bewerten. Wer gefehlt hat, wird übersprungen.' },
+  { ziel: 'klausur', titel: 'Klausur', text: 'Die Noten einer Klassenarbeit oder Klausur für alle auf einmal eintragen, auch mit Zwischennoten wie 2,4.' },
+  { ziel: 'quartal', titel: 'Quartal abschließen', text: 'Am Quartalsende entscheidest du je Kind die SoMi-Quartalsnote; vorgeschlagen wird die nächste Notenstufe. Noten danach zählen zum nächsten Quartal.' },
+  { ziel: 'statistik', titel: 'Statistik', text: 'Notenspiegel und Schnitt je Klausur, zum Beispiel für die Genehmigung einer Klassenarbeit.' },
+  { ziel: 'webuntis', titel: 'Nach WebUntis', text: 'Noten mit einem Tipp in WebUntis eintragen, nach Anmeldung mit deinem WebUntis-Konto. Der WebUntis-Code ist der Weg über ein Lesezeichen direkt in WebUntis.' },
+  { ziel: 'schueler', titel: 'Einzelne Kinder', text: 'Antippen zeigt alle Noten, Beobachtungen und Notizen. Rechts steht der Vorschlag für die Zeugnisnote aus SoMi und Klassenarbeiten.' },
+  { ziel: 'hinzufuegen', titel: 'Kinder ergänzen', text: 'Einzeln oder als Liste einfügen, eine Person je Zeile. Mit „Aus WebUntis“ in der Klassenliste lässt sich die Liste auch später abgleichen.' },
+];
 
 export default function ClassOverview() {
   const { classId } = useParams<{ classId: string }>();
@@ -56,7 +69,9 @@ export default function ClassOverview() {
         title={cls.name}
         subtitle={`${cls.students.length} Schüler`}
         onBack={() => navigate('/grades')}
+        action={<TourKnopf id="klasse" />}
       />
+      <Tour id="klasse" schritte={TOUR_KLASSE} />
 
       {cls.beispiel && (
         <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">
@@ -66,7 +81,7 @@ export default function ClassOverview() {
         </div>
       )}
 
-      <div className="mb-4">
+      <div className="mb-4" data-tour="halbjahr">
         <label className="block text-xs uppercase tracking-wider text-stone-500 mb-2">Halbjahr</label>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {sortedTerms.map((tk) => {
@@ -90,7 +105,7 @@ export default function ClassOverview() {
       </div>
 
       {cls.students.length > 0 && !cls.somiArten && (
-        <button onClick={() => navigate(`/grades/${cls.id}/somi`)}
+        <button onClick={() => navigate(`/grades/${cls.id}/somi`)} data-tour="somi-arten"
           className="w-full text-left p-4 mb-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
           <div className="text-sm font-medium">Sonstige Leistungen festlegen</div>
           <div className="text-xs mt-1">Welche Arten gibt es in diesem Kurs (Test, Mitarbeit, Video …) und wie stark zählen sie im SoMi-Schnitt?</div>
@@ -100,14 +115,14 @@ export default function ClassOverview() {
       {cls.students.length > 0 && (
         <div className="grid grid-cols-2 gap-2 mb-4">
           <button
-            onClick={() => navigate(`/grades/${cls.id}/quick-somi?term=${activeTermKey}`)}
+            onClick={() => navigate(`/grades/${cls.id}/quick-somi?term=${activeTermKey}`)} data-tour="somi-tag"
             className="flex flex-col items-center gap-1 p-4 bg-stone-800 text-stone-50 rounded-2xl min-h-[72px]"
           >
             <MessageCircle size={20} />
             <span className="text-xs font-medium">SoMi-Tag</span>
           </button>
           <button
-            onClick={() => navigate(`/grades/${cls.id}/add-exam?term=${activeTermKey}`)}
+            onClick={() => navigate(`/grades/${cls.id}/add-exam?term=${activeTermKey}`)} data-tour="klausur"
             className="flex flex-col items-center gap-1 p-4 bg-white border border-stone-300 text-stone-700 rounded-2xl min-h-[72px]"
           >
             <FileText size={20} />
@@ -118,7 +133,7 @@ export default function ClassOverview() {
 
       {cls.students.length > 0 && (
         <button
-          onClick={() => navigate(`/grades/${cls.id}/quartal?term=${activeTermKey}`)}
+          onClick={() => navigate(`/grades/${cls.id}/quartal?term=${activeTermKey}`)} data-tour="quartal"
           className="w-full flex items-center justify-center gap-2 p-3 mb-2 bg-white border border-stone-200 text-stone-700 rounded-2xl min-h-[48px]"
         >
           <Lock size={16} /><span className="text-xs font-medium">
@@ -129,7 +144,7 @@ export default function ClassOverview() {
 
       {cls.students.length > 0 && (
         <button
-          onClick={() => navigate(`/grades/${cls.id}/stats?term=${activeTermKey}`)}
+          onClick={() => navigate(`/grades/${cls.id}/stats?term=${activeTermKey}`)} data-tour="statistik"
           className="w-full flex items-center justify-center gap-2 p-3 mb-4 bg-white border border-stone-200 text-stone-700 rounded-2xl min-h-[48px]"
         >
           <BarChart3 size={16} /><span className="text-xs font-medium">Statistik &amp; Notenspiegel</span>
@@ -137,13 +152,13 @@ export default function ClassOverview() {
       )}
 
       {cls.somiArten && cls.somiArten.length > 0 && (
-        <button onClick={() => navigate(`/grades/${cls.id}/somi`)} className="w-full text-xs text-stone-500 mb-3 underline-offset-2 hover:underline">
+        <button onClick={() => navigate(`/grades/${cls.id}/somi`)} data-tour="somi-arten" className="w-full text-xs text-stone-500 mb-3 underline-offset-2 hover:underline">
           SoMi: {cls.somiArten.map((a) => a.name).join(', ')} · Gewichtung ändern
         </button>
       )}
 
       {cls.students.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 mb-4">
+        <div className="grid grid-cols-2 gap-2 mb-4" data-tour="webuntis">
           {(
             <button
               onClick={() => navigate(`/grades/${cls.id}/webuntis?term=${activeTermKey}`)}
@@ -173,11 +188,11 @@ export default function ClassOverview() {
             </div>
           </div>
         )}
-        {cls.students.map((student) => {
+        {cls.students.map((student, nr) => {
           const data = getTermData(student, activeTermKey, settings.somiWeight, cls.somiArten);
           const qn = quartalsnote(student, activeTermKey);
           return (
-            <div key={student.id} className="flex items-center gap-2 p-4 bg-white/60 rounded-2xl border border-stone-200/60">
+            <div key={student.id} data-tour={nr === 0 ? 'schueler' : undefined} className="flex items-center gap-2 p-4 bg-white/60 rounded-2xl border border-stone-200/60">
               <button
                 onClick={() => navigate(`/grades/${cls.id}/student/${student.id}?term=${activeTermKey}`)}
                 className="flex-1 flex items-center gap-3 text-left min-w-0 min-h-[44px]"
@@ -238,7 +253,7 @@ export default function ClassOverview() {
         </div>
       ) : (
         <button
-          onClick={() => setShowAddStudent(true)}
+          onClick={() => setShowAddStudent(true)} data-tour="hinzufuegen"
           className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-stone-300 rounded-2xl text-stone-500 min-h-[52px]"
         >
           <Plus size={18} /><span className="text-sm font-medium">Schüler hinzufügen</span>

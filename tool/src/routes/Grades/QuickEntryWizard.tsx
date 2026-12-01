@@ -4,6 +4,24 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { getCurrentSchoolYear, getCurrentTerm, GRADE_BUTTONS, btnGradeColor } from './gradeUtils';
 import type { Grade } from '../../types';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_SOMI_START: TourSchritt[] = [
+  { ziel: 'bezeichnung', titel: 'Wofür ist die Note?', text: 'Zum Beispiel „Mitarbeit“ oder „Test Bruchrechnung“. Die Bezeichnung entscheidet, zu welcher SoMi-Art die Note zählt.' },
+  { ziel: 'arten', titel: 'Deine SoMi-Arten', text: 'Ein Tipp setzt die Bezeichnung passend zu den Arten, die du für diesen Kurs festgelegt hast.' },
+  { ziel: 'beobachtung', titel: 'Beobachtung', text: 'Für einen kurzen Eindruck aus der Stunde: Die Note zählt nur halb.' },
+  { ziel: 'los', titel: 'Los geht’s', text: 'Danach kommen alle nacheinander, ein Tipp je Note.' },
+];
+const TOUR_KLAUSUR_START: TourSchritt[] = [
+  { ziel: 'bezeichnung', titel: 'Name der Klausur', text: 'Zum Beispiel „1. Klassenarbeit“. Unter diesem Namen erscheint sie in Statistik und Notenspiegel.' },
+  { ziel: 'los', titel: 'Los geht’s', text: 'Danach kommen alle nacheinander. Wer gefehlt hat, einfach überspringen.' },
+];
+const TOUR_EINGABE: TourSchritt[] = [
+  { ziel: 'fortschritt', titel: 'Wer ist dran?', text: 'Oben siehst du, wie viele schon bewertet sind.' },
+  { ziel: 'noten', titel: 'Note antippen', text: 'Ein Tipp trägt die Note ein und springt zum nächsten Kind. Plus und Minus sind eigene Knöpfe.' },
+  { ziel: 'eigene', titel: 'Zwischennoten', text: 'Für Klausuren auch genaue Werte wie 2,4 eintippen.' },
+  { ziel: 'weiter', titel: 'Zurück und Überspringen', text: 'Wer gefehlt hat, überspringst du. Nach dem letzten Kind wird alles gespeichert; das X oben bricht ab, ohne zu speichern.' },
+];
 
 interface QuickEntryWizardProps {
   type: 'somi' | 'exam';
@@ -87,11 +105,13 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
           <button onClick={() => navigate(`/grades/${classId}?term=${termKey}`)} className="p-2 -ml-2 text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center">
             <X size={20} />
           </button>
-          <h2 className="text-2xl font-light text-stone-800 font-display">
+          <h2 className="text-2xl font-light text-stone-800 font-display flex-1">
             {isExam ? 'Klausur eintragen' : 'SoMi-Tagesnote'}
           </h2>
+          <TourKnopf id={isExam ? 'klausur-start' : 'somi-start'} />
         </div>
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60 mb-4">
+        <Tour id={isExam ? 'klausur-start' : 'somi-start'} schritte={isExam ? TOUR_KLAUSUR_START : TOUR_SOMI_START} />
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60 mb-4" data-tour="bezeichnung">
           <label className="block text-xs uppercase tracking-wider text-stone-500 mb-2">Bezeichnung</label>
           <input
             type="text"
@@ -108,7 +128,7 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
               : `Wird für alle ${students.length} Schüler verwendet`}
           </p>
           {!isExam && cls.somiArten && cls.somiArten.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-3">
+            <div className="flex flex-wrap gap-2 mt-3" data-tour="arten">
               {cls.somiArten.map((a) => (
                 <button key={a.name} type="button" onClick={() => setLabel(a.name)}
                   className={`px-3 py-1.5 rounded-full text-sm border min-h-[36px] ${label.trim() === a.name ? 'bg-stone-800 text-stone-50 border-stone-800' : 'bg-white text-stone-600 border-stone-300'}`}>
@@ -118,14 +138,14 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
             </div>
           )}
           {!isExam && (
-            <label className="flex items-center gap-3 mt-4 text-sm text-stone-700 min-h-[44px]">
+            <label className="flex items-center gap-3 mt-4 text-sm text-stone-700 min-h-[44px]" data-tour="beobachtung">
               <input type="checkbox" checked={beobachtung} onChange={(e) => setBeobachtung(e.target.checked)} className="w-5 h-5" />
               <span>Beobachtung aus dem Unterricht <span className="text-stone-500">(zählt halb)</span></span>
             </label>
           )}
         </div>
         <button
-          onClick={() => setStep('grading')}
+          onClick={() => setStep('grading')} data-tour="los"
           disabled={!label.trim()}
           className="w-full py-3 bg-stone-800 text-stone-50 rounded-2xl font-medium text-sm disabled:opacity-40 min-h-[52px]"
         >
@@ -141,8 +161,12 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
         <button onClick={cancel} className="p-2 -ml-2 text-stone-600 min-h-[44px] min-w-[44px] flex items-center justify-center">
           <X size={20} />
         </button>
-        <div className="text-xs text-stone-500">{currentIndex + 1} / {students.length}</div>
+        <div className="flex items-center gap-1">
+          <div className="text-xs text-stone-500" data-tour="fortschritt">{currentIndex + 1} / {students.length}</div>
+          <TourKnopf id="eingabe" />
+        </div>
       </div>
+      <Tour id="eingabe" schritte={TOUR_EINGABE} />
 
       <div className="h-1.5 bg-stone-200 rounded-full mb-6 overflow-hidden">
         <div className="h-full bg-stone-800 transition-all duration-300" style={{ width: `${progress}%` }} />
@@ -158,7 +182,7 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2 mb-4">
+      <div className="grid grid-cols-3 gap-2 mb-4" data-tour="noten">
         {GRADE_BUTTONS.map((g) => (
           <button
             key={g.display}
@@ -171,7 +195,7 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
       </div>
 
       {isExam && (
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-3" data-tour="eigene">
           <input
             type="text"
             inputMode="decimal"
@@ -193,7 +217,7 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex gap-2" data-tour="weiter">
         <button
           onClick={back}
           disabled={currentIndex === 0}

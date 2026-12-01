@@ -1,5 +1,12 @@
 import { useState } from 'react';
 import { Trash2, TrendingUp, MessageCircle, FileText, Eye, Plus } from 'lucide-react';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_SCHUELER: TourSchritt[] = [
+  { ziel: 'zeugnisnote', titel: 'Voraussichtliche Zeugnisnote', text: 'Aus SoMi-Schnitt und Klausuren, gewichtet wie in den Einstellungen. Der gerundete Wert ist nur ein Vorschlag; die Note entscheidest du.' },
+  { ziel: 'reiter', titel: 'Verlauf, Noten, Beobachtungen', text: 'Hier wechselst du zwischen Notenverlauf, den einzelnen SoMi- und Klausurnoten und deinen Beobachtungen. Einzelne Noten löschst du mit dem Papierkorb.' },
+  { ziel: 'notizen', titel: 'Notizen', text: 'Freies Feld, zum Beispiel für den Elternsprechtag. Wird mit dem Rest gespeichert.' },
+];
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import Header from '../../components/Header';
@@ -91,10 +98,12 @@ export default function StudentDetail() {
         title={student.name}
         subtitle={`${cls.name} · ${y} · ${t}. HJ`}
         onBack={() => navigate(`/grades/${classId}?term=${termKey}`)}
+        action={<TourKnopf id="schueler" />}
       />
+      <Tour id="schueler" schritte={TOUR_SCHUELER} />
 
       {data.finalGrade !== null && (
-        <div className="mb-6 p-6 bg-stone-800 text-stone-50 rounded-2xl text-center">
+        <div className="mb-6 p-6 bg-stone-800 text-stone-50 rounded-2xl text-center" data-tour="zeugnisnote">
           <div className="text-xs uppercase tracking-widest text-stone-400 mb-2">Voraussichtliche Zeugnisnote</div>
           <div className="text-5xl font-light font-display">{formatGrade(data.finalGrade)}</div>
           <div className="text-xs text-stone-400 mt-1">Vorschlag gerundet: {roundToGrade(data.finalGrade)} · SoMi {settings.somiWeight} % / Klausur {100 - settings.somiWeight} %</div>
@@ -121,7 +130,7 @@ export default function StudentDetail() {
         </div>
       )}
 
-      <div className="flex gap-1 p-1 bg-stone-200/60 rounded-xl mb-4">
+      <div className="flex gap-1 p-1 bg-stone-200/60 rounded-xl mb-4" data-tour="reiter">
         {tabs.map((tabItem) => (
           <button
             key={tabItem.key}
@@ -269,7 +278,7 @@ export default function StudentDetail() {
         </div>
       )}
 
-      <div className="mt-4">
+      <div className="mt-4" data-tour="notizen">
         <label className="block text-xs uppercase tracking-wider text-stone-500 mb-2">Notizen (Elternsprechtag)</label>
         <textarea
           value={student.notes ?? ''}

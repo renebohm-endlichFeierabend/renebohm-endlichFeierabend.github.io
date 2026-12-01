@@ -7,6 +7,7 @@ import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import { normalizeAppData } from '../../data/db';
 import { leseBackup, backupFrage } from '../../data/backup';
+import { tourenZuruecksetzen } from '../../components/Tour';
 import { requestGoogleToken, isTokenValid } from '../../data/auth';
 import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
 
@@ -252,6 +253,13 @@ export default function DriveSyncSettings() {
             />
           </div>
           {backupMsg && <p className="text-xs text-stone-500 mt-2">{backupMsg}</p>}
+        </div>
+
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+          <div className="text-sm font-medium text-stone-800 mb-1">Einführung</div>
+          <p className="text-xs text-stone-500 mb-3">Die kurzen Erklärungen auf jeder Seite noch einmal zeigen. Einzeln geht das jederzeit über das „?“ oben rechts.</p>
+          <button onClick={() => { tourenZuruecksetzen(); setBackupMsg(''); navigate('/'); }}
+            className="w-full py-2.5 bg-stone-100 rounded-xl text-stone-700 text-sm font-medium min-h-[44px]">Einführung zurücksetzen</button>
         </div>
 
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">

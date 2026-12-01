@@ -6,6 +6,14 @@ import { toDateKey } from '../data/dates';
 import TodayPanel from '../components/TodayPanel';
 import InstallHinweis from '../components/InstallHinweis';
 import Willkommen from './Willkommen';
+import Tour, { TourKnopf, type TourSchritt } from '../components/Tour';
+
+const TOUR_START: TourSchritt[] = [
+  { ziel: 'noten', titel: 'Noten', text: 'Deine Klassen und Kurse. Dort trägst du SoMi und Klausuren ein, schließt Quartale ab und überträgst nach WebUntis.' },
+  { ziel: 'klassenarbeiten', titel: 'Klassenarbeiten', text: 'Termine planen und eine Frist für die Korrektur setzen. Die Korrektur erscheint dann als Aufgabe.' },
+  { ziel: 'aufgaben', titel: 'Aufgaben', text: 'Deine ToDos mit Fälligkeit, damit nichts im Kopf bleiben muss.' },
+  { ziel: 'einstellungen', titel: 'Einstellungen', text: 'Abgleich zwischen Geräten (OneDrive oder Google Drive), Backup und wie stark SoMi und Klausuren in die Zeugnisnote eingehen.' },
+];
 import { hatInhalt } from '../data/serverSync';
 
 interface ModuleCardProps {
@@ -14,12 +22,13 @@ interface ModuleCardProps {
   subtitle: string;
   onClick: () => void;
   badge?: React.ReactNode;
+  tour?: string;
 }
 
-function ModuleCard({ icon, title, subtitle, onClick, badge }: ModuleCardProps) {
+function ModuleCard({ icon, title, subtitle, onClick, badge, tour }: ModuleCardProps) {
   return (
     <button
-      onClick={onClick}
+      onClick={onClick} data-tour={tour}
       className="w-full flex items-center gap-4 p-5 rounded-2xl border bg-white/60 border-stone-200/60 text-stone-800 transition-all active:scale-[0.98] min-h-[80px]"
     >
       <div className="p-2.5 rounded-xl bg-stone-100 flex-shrink-0">{icon}</div>
@@ -59,13 +68,15 @@ export default function Home() {
               syncStatus === 'error' ? 'bg-red-400' : 'bg-stone-300'
             }`} title={syncStatus} />
           )}
-          <button onClick={() => navigate('/settings')} className="p-2 text-stone-400 min-h-[44px] min-w-[44px] flex items-center justify-center">
+          <TourKnopf id="start" />
+          <button onClick={() => navigate('/settings')} data-tour="einstellungen" className="p-2 text-stone-400 min-h-[44px] min-w-[44px] flex items-center justify-center">
             {(driveConfig || onedriveKonto) && !COCKPIT ? <Cloud size={20} /> : <Settings size={20} />}
           </button>
         </div>
       </div>
 
       {!COCKPIT && <InstallHinweis />}
+      <Tour id="start" schritte={TOUR_START} />
 
       <TodayPanel />
 
@@ -74,18 +85,21 @@ export default function Home() {
         title="Noten"
         subtitle={`${classes.length} ${classes.length === 1 ? 'Klasse' : 'Klassen'}`}
         onClick={() => navigate('/grades')}
+        tour="noten"
       />
       <ModuleCard
         icon={<CalendarClock size={22} className="text-stone-700" />}
         title="Klassenarbeiten"
         subtitle={`${plannedExams.filter((e) => e.date >= toDateKey()).length} anstehend`}
         onClick={() => navigate('/exams')}
+        tour="klassenarbeiten"
       />
       <ModuleCard
         icon={<CheckSquare size={22} className="text-stone-700" />}
         title="Aufgaben"
         subtitle={`${openTodos} offen`}
         onClick={() => navigate('/todos')}
+        tour="aufgaben"
         badge={openTodos > 0 ? (
           <div className="w-6 h-6 rounded-full bg-stone-800 text-stone-50 flex items-center justify-center text-xs font-medium">
             {openTodos > 99 ? '99+' : openTodos}
