@@ -2,6 +2,13 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, X } from 'lucide-react';
 import Header from '../../components/Header';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_SOMI_ARTEN: TourSchritt[] = [
+  { ziel: 'arten-wahl', titel: 'Arten auswählen', text: 'Tippe an, welche sonstigen Leistungen es in diesem Kurs gibt, oder lege eigene an. Eine Note zählt zu der Art, mit der ihre Bezeichnung beginnt.' },
+  { ziel: 'gewichtung', titel: 'Gewichtung', text: 'Mit den Schiebereglern legst du fest, wie stark jede Art im SoMi-Schnitt zählt. Daneben steht der Anteil in Prozent.' },
+  { ziel: 'speichern', titel: 'Speichern', text: 'Gilt nur für diese Klasse. Wie stark SoMi und Klausuren in der Zeugnisnote zählen, stellst du für alle Klassen in den Einstellungen ein.' },
+];
 import { useStore } from '../../data/store';
 import { SOMI_VORSCHLAEGE, basisLabel, artVon } from './somi';
 import type { SomiArt } from '../../types';
@@ -40,9 +47,11 @@ export default function SomiArten() {
 
   return (
     <div>
-      <Header title="Sonstige Leistungen" subtitle={`${cls.name} · Arten und Gewichtung`} onBack={() => navigate(`/grades/${cls.id}`)} />
+      <Header title="Sonstige Leistungen" subtitle={`${cls.name} · Arten und Gewichtung`} onBack={() => navigate(`/grades/${cls.id}`)}
+        action={<TourKnopf id="somi-arten" />} />
+      <Tour id="somi-arten" schritte={TOUR_SOMI_ARTEN} />
 
-      <div className="p-4 bg-white/80 rounded-2xl border border-stone-200/60 mb-4">
+      <div className="p-4 bg-white/80 rounded-2xl border border-stone-200/60 mb-4" data-tour="arten-wahl">
         <div className="text-sm font-medium text-stone-800 mb-1">Welche sonstigen Leistungen gibt es in diesem Kurs?</div>
         <p className="text-xs text-stone-500 mb-3">Antippen zum Auswählen. Eine Note zählt zu einer Art, wenn ihre Bezeichnung so beginnt (z. B. „Test 2“ zu „Test“).</p>
         <div className="flex flex-wrap gap-2">
@@ -63,7 +72,7 @@ export default function SomiArten() {
       </div>
 
       {arten.length > 0 && (
-        <div className="p-4 bg-white/80 rounded-2xl border border-stone-200/60 mb-4 space-y-4">
+        <div className="p-4 bg-white/80 rounded-2xl border border-stone-200/60 mb-4 space-y-4" data-tour="gewichtung">
           <div className="text-sm font-medium text-stone-800">Gewichtung im SoMi-Schnitt</div>
           {arten.map((a, i) => (
             <div key={a.name}>
@@ -85,7 +94,7 @@ export default function SomiArten() {
         </div>
       )}
 
-      <button onClick={speichern} className="w-full p-4 rounded-2xl bg-stone-800 text-stone-50 min-h-[52px]">
+      <button onClick={speichern} data-tour="speichern" className="w-full p-4 rounded-2xl bg-stone-800 text-stone-50 min-h-[52px]">
         {arten.length ? 'Speichern' : 'Ohne Arten speichern (alle SoMi-Noten zählen gleich)'}
       </button>
     </div>

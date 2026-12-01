@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MessageCircle, FileText, Plus, Trash2, ChevronRight, BarChart3, Upload, Copy, Lock } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
@@ -7,10 +7,12 @@ import { getCurrentSchoolYear, getCurrentTerm, getTermData, formatGrade, gradeCo
 import { quartalsnote, zeitraumName, somiQuartale } from './somi';
 import { leseNamensliste, schuelerAus } from '../../data/klassenvorlagen';
 import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+import { COCKPIT } from '../../data/serverSync';
+import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
 
 const TOUR_KLASSE: TourSchritt[] = [
   { ziel: 'halbjahr', titel: 'Halbjahr', text: 'Jede Note gehört zu einem Halbjahr. Hier wechselst du zwischen den Halbjahren; neue Noten landen im gewählten.' },
-  { ziel: 'somi-arten', titel: 'Sonstige Leistungen', text: 'Lege fest, welche Arten es in diesem Kurs gibt (Mitarbeit, Test, Video …) und wie stark sie im SoMi-Schnitt zählen. Ohne Einstellung zählt jede SoMi-Note gleich.' },
+  { ziel: 'somi-arten', titel: 'Sonstige Leistungen', text: 'Lege fest, welche Arten es in diesem Kurs gibt (Mitarbeit, Test, Video …) und wie stark sie im SoMi-Schnitt zählen, z. B. Mitarbeit 60 % und Test 40 %. Über „Gewichtung ändern“ jederzeit anpassbar. Ohne Einstellung zählt jede SoMi-Note gleich.' },
   { ziel: 'somi-tag', titel: 'SoMi-Tag', text: 'Nach der Stunde: Bezeichnung wählen, dann alle nacheinander mit einem Tipp bewerten. Wer gefehlt hat, wird übersprungen.' },
   { ziel: 'klausur', titel: 'Klausur', text: 'Die Noten einer Klassenarbeit oder Klausur für alle auf einmal eintragen, auch mit Zwischennoten wie 2,4.' },
   { ziel: 'quartal', titel: 'Quartal abschließen', text: 'Am Quartalsende entscheidest du je Kind die SoMi-Quartalsnote; vorgeschlagen wird die nächste Notenstufe. Noten danach zählen zum nächsten Quartal.' },
@@ -20,11 +22,24 @@ const TOUR_KLASSE: TourSchritt[] = [
   { ziel: 'hinzufuegen', titel: 'Kinder ergänzen', text: 'Einzeln oder als Liste einfügen, eine Person je Zeile. Mit „Aus WebUntis“ in der Klassenliste lässt sich die Liste auch später abgleichen.' },
 ];
 
+// Abschluss der Klassen-Tour (öffentliche Fassung): OneDrive anbieten, sobald es eingerichtet ist, sonst an das Backup erinnern.
+const ABSCHLUSS_ONEDRIVE: TourSchritt = {
+  ziel: '', titel: 'Geschafft! Noch ein Tipp',
+  text: 'Verbinde das Notenbuch mit deinem Schul-OneDrive. Dann hast du auf Handy, PC und iPad denselben Stand, und deine Noten sind gesichert, falls ein Gerät verloren geht.',
+  aktion: { text: 'Mit Schulkonto verbinden', onClick: () => onedriveAnmelden(false) },
+};
+const ABSCHLUSS_BACKUP: TourSchritt = {
+  ziel: '', titel: 'Geschafft! Noch ein Tipp',
+  text: 'Deine Noten liegen nur auf diesem Gerät. Sichere sie ab und zu unter Einstellungen → Backup → Exportieren.',
+};
+
 export default function ClassOverview() {
   const { classId } = useParams<{ classId: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { classes, setClasses, settings } = useStore();
+  const { classes, setClasses, settings, onedriveKonto } = useStore();
+  const tourSchritte = useMemo(() => COCKPIT || onedriveKonto ? TOUR_KLASSE
+    : [...TOUR_KLASSE, ONEDRIVE_EINGERICHTET ? ABSCHLUSS_ONEDRIVE : ABSCHLUSS_BACKUP], [onedriveKonto]);
 
   const cls = classes.find((c) => c.id === classId);
   const [showAddStudent, setShowAddStudent] = useState(false);
@@ -71,7 +86,7 @@ export default function ClassOverview() {
         onBack={() => navigate('/grades')}
         action={<TourKnopf id="klasse" />}
       />
-      <Tour id="klasse" schritte={TOUR_KLASSE} />
+      <Tour id="klasse" schritte={tourSchritte} />
 
       {cls.beispiel && (
         <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">

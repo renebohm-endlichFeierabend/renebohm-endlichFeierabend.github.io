@@ -8,7 +8,12 @@ import { COCKPIT } from '../data/serverSync';
 // Öffentliche Fassung: jede Tour startet beim ersten Besuch einmal von selbst. Cockpit: nur über „?“.
 // Gemerkt wird je Gerät (localStorage), nicht im Notenbuch-Stand.
 
-export interface TourSchritt { ziel: string; titel: string; text: string }
+export interface TourSchritt {
+  ziel: string;              // data-tour-Wert; '' = ohne Hervorhebung, Karte in der Mitte (z. B. Abschluss)
+  titel: string;
+  text: string;
+  aktion?: { text: string; onClick: () => void };   // zusätzlicher Knopf, beendet die Tour
+}
 
 const PRAEFIX = 'notenbuch-tour-';
 const START = 'notenbuch-tour-start';
@@ -40,12 +45,13 @@ export function TourKnopf({ id }: { id: string }) {
 }
 
 const ziel = (name: string) => document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
+const da = (s: TourSchritt) => s.ziel === '' || !!ziel(s.ziel);
 
 export default function Tour({ id, schritte, auto = true }: { id: string; schritte: TourSchritt[]; auto?: boolean }) {
   const [aktiv, setAktiv] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const vorhanden = schritte.filter((s) => ziel(s.ziel));   // beim Rendern ermittelt
+  const vorhanden = schritte.filter(da);   // beim Rendern ermittelt
   const schritt = aktiv ? vorhanden[index] : undefined;
 
   const beenden = useCallback(() => { merke(id); setAktiv(false); setIndex(0); }, [id]);
@@ -53,7 +59,7 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
   // Von selbst beim ersten Besuch (nur öffentliche Fassung), kurz verzögert, damit die Seite steht.
   useEffect(() => {
     if (!auto || COCKPIT || gesehen(id)) return;
-    const t = setTimeout(() => { if (schritte.some((s) => ziel(s.ziel))) { setIndex(0); setAktiv(true); } }, 600);
+    const t = setTimeout(() => { if (schritte.some((s) => s.ziel && ziel(s.ziel))) { setIndex(0); setAktiv(true); } }, 600);
     return () => clearTimeout(t);
   }, [id, auto, schritte]);
 
@@ -67,6 +73,7 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
   // Ziel ins Bild holen und Position verfolgen
   useLayoutEffect(() => {
     if (!schritt) { setRect(null); return; }
+    if (!schritt.ziel) { setRect(null); return; }
     const el = ziel(schritt.ziel);
     if (!el) return;
     const reduziert = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,38 +102,48 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
     return () => window.removeEventListener('keydown', taste);
   }, [aktiv, beenden, vorhanden.length]);
 
-  if (!aktiv || !schritt || !rect) return null;
+  if (!aktiv || !schritt || (schritt.ziel && !rect)) return null;
 
   const rand = 8;
   const vw = window.innerWidth, vh = window.innerHeight;
   const breite = Math.min(340, vw - 32);
-  const links = Math.min(Math.max(16, rect.left + rect.width / 2 - breite / 2), vw - breite - 16);
-  const untenPlatz = vh - rect.bottom, obenPlatz = rect.top;
-  const unten = untenPlatz >= 200 || untenPlatz >= obenPlatz;
   const letzter = index === vorhanden.length - 1;
+  const r = rect ?? new DOMRect(vw / 2, vh / 2, 0, 0);
+  const links = Math.min(Math.max(16, r.left + r.width / 2 - breite / 2), vw - breite - 16);
+  const unten = vh - r.bottom >= 200 || vh - r.bottom >= r.top;
+  const blase: React.CSSProperties = !rect
+    ? { left: links, width: breite, top: '50%', transform: 'translateY(-50%)' }
+    : { left: links, width: breite, ...(unten ? { top: Math.min(r.bottom + rand + 10, vh - 190) } : { bottom: Math.min(vh - r.top + rand + 10, vh - 190) }) };
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="tour-titel">
       {/* Abdunkeln mit Aussparung: ein großer Schatten um das hervorgehobene Feld; Klicks daneben werden abgefangen */}
       <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
-      <div className="absolute rounded-2xl pointer-events-none transition-all duration-200"
-        style={{
-          left: rect.left - rand, top: rect.top - rand, width: rect.width + 2 * rand, height: rect.height + 2 * rand,
-          boxShadow: '0 0 0 9999px rgba(28, 25, 23, 0.62)', outline: '2px solid rgba(250, 250, 247, 0.9)',
-        }} />
-      <div className="absolute bg-white rounded-2xl shadow-xl p-4 text-stone-800"
-        style={{ left: links, width: breite, ...(unten ? { top: Math.min(rect.bottom + rand + 10, vh - 190) } : { bottom: Math.min(vh - rect.top + rand + 10, vh - 190) }) }}>
+      {rect ? (
+        <div className="absolute rounded-2xl pointer-events-none transition-all duration-200"
+          style={{
+            left: rect.left - rand, top: rect.top - rand, width: rect.width + 2 * rand, height: rect.height + 2 * rand,
+            boxShadow: '0 0 0 9999px rgba(28, 25, 23, 0.62)', outline: '2px solid rgba(250, 250, 247, 0.9)',
+          }} />
+      ) : (
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'rgba(28, 25, 23, 0.62)' }} />
+      )}
+      <div className="absolute bg-white rounded-2xl shadow-xl p-4 text-stone-800" style={blase}>
         <div className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{index + 1} von {vorhanden.length}</div>
         <div id="tour-titel" className="font-medium mb-1">{schritt.titel}</div>
         <p className="text-sm text-stone-600 leading-relaxed">{schritt.text}</p>
+        {schritt.aktion && (
+          <button onClick={() => { beenden(); schritt.aktion!.onClick(); }}
+            className="w-full mt-3 py-2.5 rounded-xl bg-stone-800 text-stone-50 text-sm font-medium min-h-[44px]">{schritt.aktion.text}</button>
+        )}
         <div className="flex items-center gap-2 mt-3">
           <button onClick={beenden} className="text-xs text-stone-500 mr-auto min-h-[40px] px-1">Überspringen</button>
           {index > 0 && (
             <button onClick={() => setIndex(index - 1)} className="px-3 py-2 rounded-xl bg-stone-100 text-stone-700 text-sm min-h-[40px]">Zurück</button>
           )}
           <button autoFocus onClick={() => (letzter ? beenden() : setIndex(index + 1))}
-            className="px-4 py-2 rounded-xl bg-stone-800 text-stone-50 text-sm font-medium min-h-[40px]">
-            {letzter ? 'Fertig' : 'Weiter'}
+            className={`px-4 py-2 rounded-xl text-sm font-medium min-h-[40px] ${schritt.aktion ? 'bg-stone-100 text-stone-700' : 'bg-stone-800 text-stone-50'}`}>
+            {letzter ? (schritt.aktion ? 'Später' : 'Fertig') : 'Weiter'}
           </button>
         </div>
       </div>

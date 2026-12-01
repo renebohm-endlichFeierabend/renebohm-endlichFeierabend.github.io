@@ -7,7 +7,15 @@ import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import { normalizeAppData } from '../../data/db';
 import { leseBackup, backupFrage } from '../../data/backup';
-import { tourenZuruecksetzen } from '../../components/Tour';
+import Tour, { tourenZuruecksetzen, TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_EINSTELLUNGEN: TourSchritt[] = [
+  { ziel: 'sync-onedrive', titel: 'OneDrive (Schulkonto)', text: 'Einmal mit dem Schulkonto verbinden, dann gleicht jedes Gerät von selbst ab: Handy, PC, iPad. Die Noten liegen als eine Datei im Ordner „Apps“ deines OneDrive.' },
+  { ziel: 'sync-google', titel: 'Google Drive', text: 'Die Alternative mit einem eigenen Google-Konto. Wer OneDrive nutzt, braucht das nicht.' },
+  { ziel: 'gewichtung-zeugnis', titel: 'Zeugnisnote', text: 'Wie stark SoMi und Klausuren in der Zeugnisnote zählen, für alle Klassen. Die Gewichtung innerhalb der SoMi stellst du je Klasse ein.' },
+  { ziel: 'backup', titel: 'Backup', text: 'Alle Daten als Datei sichern oder auf einem neuen Gerät einspielen. Die Datei enthält Namen und Noten, also sicher aufbewahren.' },
+  { ziel: 'einfuehrung', titel: 'Einführung', text: 'Die Erklärungen auf allen Seiten noch einmal anzeigen.' },
+];
 import Info, { TEXT_ZEUGNISNOTE } from '../../components/Info';
 import { requestGoogleToken, isTokenValid } from '../../data/auth';
 import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
@@ -84,7 +92,8 @@ export default function DriveSyncSettings() {
 
   return (
     <div>
-      <Header title="Einstellungen" onBack={() => navigate('/')} />
+      <Header title="Einstellungen" onBack={() => navigate('/')} action={<TourKnopf id="einstellungen" />} />
+      <Tour id="einstellungen" schritte={TOUR_EINSTELLUNGEN} />
 
       <div className="space-y-4">
         {COCKPIT ? (
@@ -115,7 +124,7 @@ export default function DriveSyncSettings() {
         ) : (
         <>
         {ONEDRIVE_EINGERICHTET && (
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60" data-tour="sync-onedrive">
           <div className="flex items-center gap-3 mb-4">
             {onedriveKonto && syncStatus !== 'error' ? <Cloud size={24} className="text-emerald-600" /> : <CloudOff size={24} className="text-stone-400" />}
             <div>
@@ -156,7 +165,7 @@ export default function DriveSyncSettings() {
         </div>
         )}
         {!onedriveKonto && (
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60" data-tour="sync-google">
           <div className="flex items-center gap-3 mb-4">
             {isConnected ? <Cloud size={24} className="text-emerald-600" /> : <CloudOff size={24} className="text-stone-400" />}
             <div>
@@ -225,7 +234,7 @@ export default function DriveSyncSettings() {
         </>
         )}
 
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60" data-tour="gewichtung-zeugnis">
           <Info className="mb-1" titel={<span className="text-sm font-medium text-stone-800">Zeugnisnote: Gewichtung</span>}>{TEXT_ZEUGNISNOTE}</Info>
           <p className="text-xs text-stone-500 mb-3">Anteil der sonstigen Mitarbeit (SoMi) an der Zeugnisnote. Gilt für alle Klassen.</p>
           <input
@@ -240,7 +249,7 @@ export default function DriveSyncSettings() {
           </div>
         </div>
 
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60" data-tour="backup">
           <div className="text-sm font-medium text-stone-800 mb-1">Backup</div>
           <p className="text-xs text-stone-500 mb-3">Sichert alle Daten als Datei, unabhängig vom Abgleich. Das Backup enthält Schülernamen und Noten, bitte sicher aufbewahren.</p>
           <div className="flex gap-2">
@@ -258,7 +267,7 @@ export default function DriveSyncSettings() {
           {backupMsg && <p className="text-xs text-stone-500 mt-2">{backupMsg}</p>}
         </div>
 
-        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
+        <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60" data-tour="einfuehrung">
           <div className="text-sm font-medium text-stone-800 mb-1">Einführung</div>
           <p className="text-xs text-stone-500 mb-3">Die kurzen Erklärungen auf jeder Seite noch einmal zeigen. Einzeln geht das jederzeit über das „?“ oben rechts.</p>
           <button onClick={() => { tourenZuruecksetzen(); setBackupMsg(''); navigate('/'); }}
