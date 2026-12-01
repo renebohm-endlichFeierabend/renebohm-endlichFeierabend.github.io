@@ -5,7 +5,7 @@ import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import { getCurrentSchoolYear, getCurrentTerm, getTermData, formatGrade, gradeColorClass, roundToGrade } from './gradeUtils';
 import { quartalsnote, zeitraumName, somiQuartale } from './somi';
-import type { Student } from '../../types';
+import { leseNamensliste, schuelerAus } from '../../data/klassenvorlagen';
 
 export default function ClassOverview() {
   const { classId } = useParams<{ classId: string }>();
@@ -30,15 +30,14 @@ export default function ClassOverview() {
   });
   const sortedTerms = Array.from(allTermKeys).sort().reverse();
 
+  // Ein Name oder eine ganze Liste (eine Person je Zeile, z. B. aus Excel), siehe leseNamensliste.
+  const neueNamen = leseNamensliste(studentName);
   const addStudent = () => {
-    if (!studentName.trim()) return;
-    const newStudent: Student = {
-      id: Date.now().toString(),
-      name: studentName.trim(),
-      somiGrades: [],
-      examGrades: [],
-    };
-    setClasses(classes.map((c) => c.id === cls.id ? { ...c, students: [...c.students, newStudent] } : c));
+    if (!neueNamen.length) return;
+    const vorhanden = new Set(cls.students.map((s) => s.name.toLowerCase()));
+    const neue = schuelerAus(neueNamen.filter((n) => !vorhanden.has(n.toLowerCase())));
+    setClasses(classes.map((c) => c.id === cls.id
+      ? { ...c, students: [...c.students, ...neue].sort((a, b) => a.name.localeCompare(b.name, 'de')) } : c));
     setStudentName('');
     setShowAddStudent(false);
   };
@@ -58,6 +57,14 @@ export default function ClassOverview() {
         subtitle={`${cls.students.length} Schüler`}
         onBack={() => navigate('/grades')}
       />
+
+      {cls.beispiel && (
+        <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 flex items-start gap-3">
+          <div className="flex-1">Das ist eine <b>Beispielklasse</b> mit erfundenen Namen. Probier alles aus, es geht nichts kaputt.</div>
+          <button onClick={() => { if (confirm('Beispielklasse löschen?')) { setClasses(classes.filter((c) => c.id !== cls.id)); navigate('/grades'); } }}
+            className="text-xs underline flex-shrink-0 min-h-[32px]">Löschen</button>
+        </div>
+      )}
 
       <div className="mb-4">
         <label className="block text-xs uppercase tracking-wider text-stone-500 mb-2">Halbjahr</label>
@@ -157,7 +164,13 @@ export default function ClassOverview() {
       <div className="space-y-2 mb-4">
         {cls.students.length === 0 && !showAddStudent && (
           <div className="text-center py-12 text-stone-400">
-            <p className="text-sm">Noch keine Schüler</p>
+            <p className="text-sm">Noch keine Schülerinnen und Schüler</p>
+            <div className="flex flex-col gap-2 mt-4 max-w-xs mx-auto">
+              <button onClick={() => navigate(`/grades/import?klasse=${cls.id}`)}
+                className="py-2.5 rounded-xl bg-stone-800 text-stone-50 text-sm font-medium min-h-[44px]">Aus WebUntis holen</button>
+              <button onClick={() => setShowAddStudent(true)}
+                className="py-2.5 rounded-xl bg-white border border-stone-300 text-stone-700 text-sm min-h-[44px]">Namen eintippen oder als Liste einfügen</button>
+            </div>
           </div>
         )}
         {cls.students.map((student) => {
@@ -205,18 +218,18 @@ export default function ClassOverview() {
 
       {showAddStudent ? (
         <div className="p-4 bg-white rounded-2xl border border-stone-300 space-y-3">
-          <input
-            type="text"
+          <textarea
             autoFocus
+            rows={3}
             value={studentName}
             onChange={(e) => setStudentName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && addStudent()}
-            placeholder="Name des Schülers"
-            className="w-full px-3 py-2 bg-stone-50 rounded-lg border border-stone-200 focus:outline-none focus:border-stone-400"
+            placeholder={'Name, oder mehrere: eine Person je Zeile\n(z. B. aus Excel oder WebUntis kopiert)'}
+            className="w-full px-3 py-2 bg-stone-50 rounded-lg border border-stone-200 focus:outline-none focus:border-stone-400 text-sm"
           />
+          {neueNamen.length > 1 && <p className="text-xs text-stone-500">{neueNamen.length} Namen erkannt</p>}
           <div className="flex gap-2">
-            <button onClick={addStudent} className="flex-1 py-2 bg-stone-800 text-stone-50 rounded-lg font-medium text-sm">
-              Hinzufügen
+            <button onClick={addStudent} disabled={!neueNamen.length} className="flex-1 py-2 bg-stone-800 text-stone-50 rounded-lg font-medium text-sm disabled:opacity-40">
+              {neueNamen.length > 1 ? `${neueNamen.length} hinzufügen` : 'Hinzufügen'}
             </button>
             <button onClick={() => { setShowAddStudent(false); setStudentName(''); }} className="px-4 py-2 text-stone-500 text-sm">
               Abbrechen

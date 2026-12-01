@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import { normalizeAppData } from '../../data/db';
+import { leseBackup, backupFrage } from '../../data/backup';
 import { requestGoogleToken, isTokenValid } from '../../data/auth';
 import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
 
@@ -61,16 +62,8 @@ export default function DriveSyncSettings() {
 
   const importBackup = async (file: File) => {
     try {
-      const parsed = JSON.parse(await file.text());
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.classes) || !Array.isArray(parsed.todos)) {
-        throw new Error('Datei ist kein Notenbuch-Backup.');
-      }
-      const data = normalizeAppData(parsed);
-      const stand = new Date(data.lastModified).toLocaleString('de-DE');
-      if (!confirm(
-        `Backup vom ${stand} einspielen?\n\n${data.classes.length} Klassen, ${data.todos.length} Aufgaben, ${data.videos.length} Videos.\n` +
-        `ACHTUNG: Die aktuellen Daten auf diesem Gerät werden ersetzt.`
-      )) return;
+      const data = await leseBackup(file);
+      if (!confirm(backupFrage(data))) return;
       await saveData(data);
       setBackupMsg('Backup eingespielt.');
     } catch (e) {

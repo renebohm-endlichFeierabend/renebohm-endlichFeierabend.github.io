@@ -47,6 +47,8 @@ export interface Class {
    *  Automatisch gesetzt, wenn die SoMi-Quartalsnote übertragen wird; von Hand änderbar. Fehlt es,
    *  zählt alles zum ersten Quartal des Halbjahres. */
   quartalsende?: Record<string, string>;
+  /** Beispielklasse aus der Einführung (erfundene Namen), mit einem Tipp löschbar. */
+  beispiel?: boolean;
 }
 
 export interface Todo {
@@ -126,6 +128,8 @@ export interface YogaFlow {
 
 export interface AppSettings {
   somiWeight: number; // Anteil SoMi an der Zeugnisnote, 0–100
+  lehrerName?: string; // Anrede auf der Startseite („Hallo …“), aus der Einführung
+  willkommenErledigt?: boolean; // Einführung beim ersten Öffnen abgeschlossen oder übersprungen
 }
 
 export interface AppData {

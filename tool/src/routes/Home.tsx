@@ -5,6 +5,8 @@ import { COCKPIT } from '../data/serverSync';
 import { toDateKey } from '../data/dates';
 import TodayPanel from '../components/TodayPanel';
 import InstallHinweis from '../components/InstallHinweis';
+import Willkommen from './Willkommen';
+import { hatInhalt } from '../data/serverSync';
 
 interface ModuleCardProps {
   icon: React.ReactNode;
@@ -33,7 +35,11 @@ function ModuleCard({ icon, title, subtitle, onClick, badge }: ModuleCardProps) 
 
 export default function Home() {
   const navigate = useNavigate();
-  const { classes, todos, videos, meditationSessions, plannedExams, yogaFlows, driveConfig, onedriveKonto, syncStatus } = useStore();
+  const { classes, todos, videos, meditationSessions, plannedExams, yogaFlows, driveConfig, onedriveKonto, syncStatus, settings, feierabendLogs } = useStore();
+
+  const leer = !hatInhalt({ classes, todos, videos, meditationSessions, plannedExams, feierabendLogs, yogaFlows });
+  if (!COCKPIT && leer && !settings.willkommenErledigt) return <Willkommen />;
+  const anrede = settings.lehrerName || (COCKPIT ? 'René' : '');
 
   const openTodos = todos.filter((t) => !t.done).length;
   const totalMedMinutes = Math.round(meditationSessions.reduce((s, m) => s + m.durationSeconds, 0) / 60);
@@ -42,7 +48,7 @@ export default function Home() {
     <div className="space-y-3">
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-3xl font-light tracking-tight text-stone-800 font-display">Hallo René</h1>
+          <h1 className="text-3xl font-light tracking-tight text-stone-800 font-display">{anrede ? `Hallo ${anrede}` : 'Hallo'}</h1>
           <p className="text-stone-500 text-sm mt-1">Was möchtest du heute tun?</p>
         </div>
         <div className="flex items-center gap-2">
