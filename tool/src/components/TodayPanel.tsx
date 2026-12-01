@@ -1,21 +1,12 @@
-import { AlertCircle, CalendarClock, Flame, Moon, Target } from 'lucide-react';
+import { AlertCircle, CalendarClock, Moon, Target } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
-import { addDays, dayDiff, dueKey, relativeDay, toDateKey } from '../data/dates';
+import { dayDiff, dueKey, relativeDay, toDateKey } from '../data/dates';
 
-/** Meditationstage in Folge; zählt auch, wenn heute noch nicht meditiert wurde, aber gestern. */
-function meditationStreak(starts: number[]): number {
-  const days = new Set(starts.map((ms) => toDateKey(new Date(ms))));
-  let cursor = new Date();
-  if (!days.has(toDateKey(cursor))) cursor = addDays(cursor, -1);
-  let n = 0;
-  while (days.has(toDateKey(cursor))) { n += 1; cursor = addDays(cursor, -1); }
-  return n;
-}
 
 export default function TodayPanel() {
   const navigate = useNavigate();
-  const { todos, plannedExams, classes, feierabendLogs, meditationSessions } = useStore();
+  const { todos, plannedExams, classes, feierabendLogs } = useStore();
   const today = toDateKey();
 
   const open = todos.filter((t) => !t.done);
@@ -32,11 +23,10 @@ export default function TodayPanel() {
     .filter((e) => { const d = dayDiff(e.date); return d >= 0 && d <= 14; })
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const streak = meditationStreak(meditationSessions.filter((s) => s.completedAt !== null).map((s) => s.startedAt));
   const doneTodayLog = feierabendLogs.some((l) => l.date === today);
   const showFeierabend = !doneTodayLog && new Date().getHours() >= 14;
 
-  const empty = dueNow.length === 0 && focusTodos.length === 0 && exams.length === 0 && streak === 0 && !showFeierabend;
+  const empty = dueNow.length === 0 && focusTodos.length === 0 && exams.length === 0 && !showFeierabend;
   if (empty) return null;
 
   return (
@@ -80,12 +70,6 @@ export default function TodayPanel() {
       )}
 
       <div className="flex gap-2">
-        {streak > 0 && (
-          <button onClick={() => navigate('/meditation')} className="flex-1 flex items-center gap-2 p-3 bg-white/60 rounded-2xl border border-stone-200/60 min-h-[48px]">
-            <Flame size={16} className="text-amber-600" />
-            <span className="text-sm text-stone-700">{streak} {streak === 1 ? 'Tag' : 'Tage'} in Folge</span>
-          </button>
-        )}
         {showFeierabend && (
           <button onClick={() => navigate('/feierabend')} className="flex-1 flex items-center gap-2 p-3 bg-white/60 rounded-2xl border border-stone-200/60 min-h-[48px]">
             <Moon size={16} className="text-stone-600" />

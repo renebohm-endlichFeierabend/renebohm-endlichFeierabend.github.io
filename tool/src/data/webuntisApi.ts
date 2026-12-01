@@ -68,3 +68,20 @@ export const wuEintragen = <T,>(lsId: number, eintraege: unknown[]) =>
       body: JSON.stringify({ eintraege }),
     })
     : bruecke<T>({ aktion: 'eintragen', lsId, eintraege });
+
+// Zuordnung Klasse im Notenbuch → WebUntis-Unterricht (lsId), je Gerät. Dieselbe Ablage nutzt
+// „Nach WebUntis“, um den Kurs vorzuwählen.
+const ZUORDNUNG = 'webuntis-kurs-zuordnung';
+export function kursMerken(classId: string, lsId: number): void {
+  try {
+    const z = JSON.parse(localStorage.getItem(ZUORDNUNG) || '{}');
+    z[classId] = lsId;
+    localStorage.setItem(ZUORDNUNG, JSON.stringify(z));
+  } catch { /* egal */ }
+}
+
+export interface WuPruefung { examId: number; name: string; datum: string; examTypeId: number; art: string }
+export interface WuMatrix {
+  pruefungen: WuPruefung[];
+  schueler: { id: number; name: string; noten: { examId: number; note: string; datum: string; art: string }[] }[];
+}

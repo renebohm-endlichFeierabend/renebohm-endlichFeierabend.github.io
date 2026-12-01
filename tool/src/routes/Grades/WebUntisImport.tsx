@@ -16,7 +16,7 @@ interface Liste { kurs: { klassen: string; fach: string; gruppe: string }; schue
 const norm = (s: string) => s.toLowerCase().replace(/[(),.]/g, ' ').replace(/\s+/g, ' ').trim();
 const neueId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-function vorschlagName(k: Liste['kurs']): string {
+export function vorschlagName(k: { klassen: string; fach: string }): string {
   const stufe = k.klassen === '11' ? 'EF' : k.klassen === '12' ? 'Q1' : k.klassen === '13' ? 'Q2' : k.klassen.replace(/^0/, '');
   return `${stufe} ${k.fach}`.trim();
 }

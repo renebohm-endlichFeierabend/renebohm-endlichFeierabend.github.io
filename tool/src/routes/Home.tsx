@@ -1,4 +1,4 @@
-import { GraduationCap, CheckSquare, Youtube, Timer, Settings, ChevronRight, Cloud, CalendarClock, Moon, Flower2 } from 'lucide-react';
+import { GraduationCap, CheckSquare, Youtube, Settings, ChevronRight, Cloud, CalendarClock, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { COCKPIT } from '../data/serverSync';
@@ -15,7 +15,7 @@ const TOUR_START: TourSchritt[] = [
   { ziel: 'aufgaben', titel: 'Aufgaben', text: 'Deine ToDos mit Fälligkeit, damit nichts im Kopf bleiben muss.' },
   { ziel: 'installieren', titel: 'Als App installieren', text: 'Mit einem Symbol auf dem Startbildschirm öffnet sich das Notenbuch wie eine App, im eigenen Fenster und auch offline. „So geht’s“ zeigt die Schritte für dein Gerät. Die Tour macht danach hier weiter.',
     aktion: { text: 'Jetzt installieren', onClick: installierenAnstossen, pausieren: true } },
-  { ziel: 'einstellungen', titel: 'Einstellungen', text: 'Abgleich zwischen Geräten (OneDrive oder Google Drive), Backup und wie stark SoMi und Klausuren in die Zeugnisnote eingehen.' },
+  { ziel: 'einstellungen', titel: 'Einstellungen', text: 'Abgleich zwischen Geräten über OneDrive, Backup und wie stark SoMi und Klausuren in die Zeugnisnote eingehen.' },
 ];
 import { hatInhalt } from '../data/serverSync';
 
@@ -54,7 +54,6 @@ export default function Home() {
   const anrede = settings.lehrerName || (COCKPIT ? 'René' : '');
 
   const openTodos = todos.filter((t) => !t.done).length;
-  const totalMedMinutes = Math.round(meditationSessions.reduce((s, m) => s + m.durationSeconds, 0) / 60);
 
   return (
     <div className="space-y-3">
@@ -114,18 +113,6 @@ export default function Home() {
         title="Videos"
         subtitle={`${videos.length} gespeichert`}
         onClick={() => navigate('/videos')}
-      />
-      <ModuleCard
-        icon={<Flower2 size={22} className="text-stone-700" />}
-        title="Yoga-Flow"
-        subtitle={yogaFlows.length ? `${yogaFlows.length} ${yogaFlows.length === 1 ? 'eigener Flow' : 'eigene Flows'}` : 'Flow zusammenstellen und üben'}
-        onClick={() => navigate('/yoga')}
-      />
-      <ModuleCard
-        icon={<Timer size={22} className="text-stone-700" />}
-        title="Meditation"
-        subtitle={totalMedMinutes > 0 ? `${totalMedMinutes} Minuten gesamt` : 'Timer & Sitzungen'}
-        onClick={() => navigate('/meditation')}
       />
       <ModuleCard
         icon={<Moon size={22} className="text-stone-700" />}

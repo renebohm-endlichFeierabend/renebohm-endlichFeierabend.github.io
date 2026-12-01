@@ -160,8 +160,8 @@ export default function Willkommen() {
       <p className="text-sm text-stone-600 mb-5">Wie soll deine erste Klasse ins Notenbuch kommen?</p>
       <div className="space-y-3">
         <Karte empfohlen icon={<Download size={22} className="text-stone-700" />} titel="Aus WebUntis holen"
-          text="Mit deinem WebUntis-Konto anmelden, Kurs wählen, fertig. Die Namen stimmen dann auch für den Übertrag der Noten."
-          onClick={() => { setSettings({ ...settings, lehrerName: name.trim() || settings.lehrerName }); navigate('/grades/import'); }} />
+          text="Mit deinem WebUntis-Konto anmelden und deine Kurse auswählen. Schülerlisten und eingetragene Klassenarbeiten kommen mit."
+          onClick={() => { setSettings({ ...settings, lehrerName: name.trim() || settings.lehrerName }); navigate('/grades/webuntis-klassen'); }} />
         <Karte icon={<PenLine size={22} className="text-stone-700" />} titel="Selbst anlegen"
           text="Namen eintippen oder als Liste einfügen, z. B. aus Excel."
           onClick={() => setSchritt('selbst')} />

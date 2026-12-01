@@ -95,7 +95,7 @@ export default function ClassesView() {
             <Plus size={18} /><span className="text-sm font-medium">Neue Klasse</span>
           </button>
           <button
-            onClick={() => navigate('/grades/import')}
+            onClick={() => navigate('/grades/webuntis-klassen')}
             className="flex items-center justify-center gap-2 py-3 border-2 border-dashed border-stone-300 rounded-2xl text-stone-500 min-h-[52px]"
           >
             <Download size={18} /><span className="text-sm font-medium">Aus WebUntis</span>

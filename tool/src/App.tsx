@@ -13,13 +13,12 @@ import WebUntisTransfer from './routes/Grades/WebUntisTransfer';
 import WebUntisCode from './routes/Grades/WebUntisCode';
 import QuartalAbschluss from './routes/Grades/QuartalAbschluss';
 import WebUntisImport from './routes/Grades/WebUntisImport';
+import WebUntisKlassen from './routes/Grades/WebUntisKlassen';
 import SomiArten from './routes/Grades/SomiArten';
 import ExamPlanner from './routes/Exams/ExamPlanner';
 import FeierabendCheck from './routes/Feierabend/FeierabendCheck';
 import TodosView from './routes/Todos/TodosView';
 import VideosView from './routes/Videos/VideosView';
-import MeditationView from './routes/Meditation/MeditationView';
-import YogaFlowView from './routes/Yoga/YogaFlowView';
 import DriveSyncSettings from './routes/Settings/DriveSync';
 
 function AppRoutes() {
@@ -29,6 +28,7 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/grades" element={<ClassesView />} />
         <Route path="/grades/import" element={<WebUntisImport />} />
+        <Route path="/grades/webuntis-klassen" element={<WebUntisKlassen />} />
         <Route path="/grades/:classId" element={<ClassOverview />} />
         <Route path="/grades/:classId/quick-somi" element={<QuickEntryWizard type="somi" />} />
         <Route path="/grades/:classId/add-exam" element={<QuickEntryWizard type="exam" />} />
@@ -42,8 +42,6 @@ function AppRoutes() {
         <Route path="/feierabend" element={<FeierabendCheck />} />
         <Route path="/todos" element={<TodosView />} />
         <Route path="/videos" element={<VideosView />} />
-        <Route path="/meditation" element={<MeditationView />} />
-        <Route path="/yoga" element={<YogaFlowView />} />
         <Route path="/settings" element={<DriveSyncSettings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

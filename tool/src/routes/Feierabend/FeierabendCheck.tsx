@@ -10,7 +10,7 @@ const PRIO_ORDER = { high: 0, medium: 1, low: 2 } as const;
 
 export default function FeierabendCheck() {
   const navigate = useNavigate();
-  const { todos, setTodos, meditationSessions, feierabendLogs, setFeierabendLogs, saveData } = useStore();
+  const { todos, setTodos, feierabendLogs, setFeierabendLogs, saveData } = useStore();
   const today = toDateKey();
   const existing = feierabendLogs.find((l) => l.date === today);
 
@@ -62,10 +62,6 @@ export default function FeierabendCheck() {
   const week = {
     done: todos.filter((t) => t.done && t.doneAt !== null && t.doneAt >= weekStartMs).length,
     created: todos.filter((t) => t.createdAt >= weekStartMs).length,
-    medMin: Math.round(
-      meditationSessions.filter((s) => s.completedAt !== null && s.startedAt >= weekStartMs)
-        .reduce((a, s) => a + s.durationSeconds, 0) / 60
-    ),
     logs: feierabendLogs.filter((l) => l.date >= weekKey).sort((a, b) => a.date.localeCompare(b.date)),
   };
 
@@ -161,10 +157,9 @@ export default function FeierabendCheck() {
 
       <section className="p-4 bg-stone-100 rounded-2xl">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-stone-500 mb-3"><Sparkles size={14} />Diese Woche</div>
-        <div className="grid grid-cols-3 gap-2 text-center mb-3">
+        <div className="grid grid-cols-2 gap-2 text-center mb-3">
           <div><div className="text-2xl font-light font-display text-stone-800">{week.done}</div><div className="text-[10px] text-stone-500 uppercase tracking-wider">erledigt</div></div>
           <div><div className="text-2xl font-light font-display text-stone-800">{week.created}</div><div className="text-[10px] text-stone-500 uppercase tracking-wider">neu</div></div>
-          <div><div className="text-2xl font-light font-display text-stone-800">{week.medMin}</div><div className="text-[10px] text-stone-500 uppercase tracking-wider">Min. Meditation</div></div>
         </div>
         {week.logs.length > 0 && (
           <ul className="space-y-1 pt-3 border-t border-stone-200">
