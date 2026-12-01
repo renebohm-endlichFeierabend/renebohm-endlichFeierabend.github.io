@@ -10,6 +10,16 @@ import { addDays, dayDiff, toDateKey } from '../../data/dates';
 import { GRADE_BUTTONS } from './gradeUtils';
 import { vorschlagName } from './WebUntisImport';
 import type { Class, Grade, PlannedExam, Student, Todo } from '../../types';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_WU_ANMELDEN: TourSchritt[] = [
+  { ziel: 'wu-anmeldung', titel: 'Bei WebUntis anmelden', text: 'Mit deinem normalen WebUntis-Benutzernamen und Passwort. Sie bleiben nur in diesem Fenster und gehen über die Brücke der Schule direkt an WebUntis; gespeichert wird nichts.' },
+];
+const TOUR_WU_KURSE: TourSchritt[] = [
+  { ziel: 'wu-kurse', titel: 'Deine Kurse', text: 'Das ist dein Unterricht laut WebUntis. Alles, was noch nicht im Notenbuch ist, ist vorgewählt. Nimm heraus, was du nicht brauchst.' },
+  { ziel: 'wu-uebernehmen', titel: 'Übernehmen', text: 'Je Kurs entsteht eine Klasse mit Schülerliste. Klassenarbeiten aus WebUntis landen unter „Klassenarbeiten“, vorhandene KA-Noten und SoMi-Quartalsnoten kommen mit.' },
+  { ziel: 'wu-abgleich', titel: 'Später abgleichen', text: 'Kommt jemand neu in einen Kurs, gleichst du hier eine vorhandene Klasse mit WebUntis ab. Es wird nie jemand gelöscht.' },
+];
 
 // Mehrere Kurse auf einmal aus WebUntis übernehmen (seit 2026-12-01, Einstieg der Einführung):
 // je gewähltem Unterricht eine Klasse mit Schülerliste, dazu die in WebUntis angelegten Prüfungen
@@ -183,13 +193,16 @@ export default function WebUntisKlassen() {
 
   return (
     <div>
-      <Header title="Aus WebUntis" subtitle="Deine Kurse übernehmen" onBack={() => navigate(-1)} />
+      <Header title="Aus WebUntis" subtitle="Deine Kurse übernehmen" onBack={() => navigate(-1)}
+        action={<TourKnopf id={kurse ? 'wu-kurse' : 'wu-anmelden'} />} />
+      {!angemeldet && <Tour id="wu-anmelden" schritte={TOUR_WU_ANMELDEN} />}
+      {kurse && kurse.length > 0 && <Tour id="wu-kurse" schritte={TOUR_WU_KURSE} />}
       {fehler && <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-sm">{fehler}</div>}
       {!angemeldet && (
         <>
           <p className="text-sm text-stone-600 mb-3">Melde dich mit deinem WebUntis-Konto an. Danach wählst du, welche deiner Kurse ins Notenbuch kommen.
             Schülerlisten, die in WebUntis eingetragenen Klassenarbeiten und die SoMi-Quartalsnoten werden mit übernommen.</p>
-          <WebUntisAnmeldung onFertig={() => setAngemeldet(true)} />
+          <div data-tour="wu-anmeldung"><WebUntisAnmeldung onFertig={() => setAngemeldet(true)} /></div>
         </>
       )}
       {angemeldet && !kurse && !fehler && <div className="text-sm text-stone-500 flex items-center gap-2"><Loader2 size={16} className="animate-spin" />Deine Kurse werden geladen…</div>}
@@ -197,7 +210,7 @@ export default function WebUntisKlassen() {
         <>
           <p className="text-sm text-stone-600 mb-3">Welche Kurse sollen ins Notenbuch? Je Kurs entsteht eine Klasse mit Schülerliste und Klassenarbeiten.</p>
           {kurse.length === 0 && <p className="text-sm text-stone-500">In WebUntis ist dir kein Unterricht zugeordnet.</p>}
-          <ul className="space-y-2 mb-4">
+          <ul className="space-y-2 mb-4" data-tour="wu-kurse">
             {kurse.map((k) => {
               const da = schonDa(k);
               const an = gewaehlt.has(k.lsId);
@@ -214,11 +227,11 @@ export default function WebUntisKlassen() {
               );
             })}
           </ul>
-          <button onClick={uebernehmen} disabled={!gewaehlt.size || !!laeuft}
+          <button onClick={uebernehmen} disabled={!gewaehlt.size || !!laeuft} data-tour="wu-uebernehmen"
             className="w-full flex items-center justify-center gap-2 py-3 bg-stone-800 text-stone-50 rounded-2xl font-medium disabled:opacity-40 min-h-[52px]">
             {laeuft ? <><Loader2 size={16} className="animate-spin" />{laeuft}</> : <><Download size={16} />{gewaehlt.size} {gewaehlt.size === 1 ? 'Kurs' : 'Kurse'} übernehmen</>}
           </button>
-          <button onClick={() => navigate('/grades/import')} className="w-full mt-3 text-xs text-stone-500 underline min-h-[40px]">
+          <button onClick={() => navigate('/grades/import')} data-tour="wu-abgleich" className="w-full mt-3 text-xs text-stone-500 underline min-h-[40px]">
             Einen Kurs mit einer vorhandenen Klasse abgleichen oder Code einfügen
           </button>
         </>

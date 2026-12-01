@@ -4,6 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useStore } from '../../data/store';
 import type { Class } from '../../types';
+import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+
+const TOUR_KLASSEN: TourSchritt[] = [
+  { ziel: 'klassenliste', titel: 'Deine Klassen', text: 'Antippen öffnet die Klasse. Dort erklärt eine eigene Tour SoMi-Tag, Klausuren, Quartal und Zeugnisnoten.' },
+  { ziel: 'aus-webuntis', titel: 'Aus WebUntis', text: 'Weitere Kurse aus WebUntis holen: Schülerliste, Klassenarbeiten mit Noten und SoMi-Quartalsnoten kommen mit.' },
+  { ziel: 'neue-klasse', titel: 'Neue Klasse', text: 'Eine Klasse ohne WebUntis anlegen, zum Beispiel eine AG. Namen kannst du als Liste einfügen.' },
+];
 
 export default function ClassesView() {
   const navigate = useNavigate();
@@ -32,9 +39,10 @@ export default function ClassesView() {
 
   return (
     <div>
-      <Header title="Noten" onBack={() => navigate('/')} />
+      <Header title="Noten" onBack={() => navigate('/')} action={<TourKnopf id="klassen" />} />
+      <Tour id="klassen" schritte={TOUR_KLASSEN} />
 
-      <div className="space-y-2 mb-4">
+      <div className="space-y-2 mb-4" data-tour={classes.length ? 'klassenliste' : undefined}>
         {classes.length === 0 && !showAdd && (
           <div className="text-center py-12 text-stone-400">
             <GraduationCap size={32} className="mx-auto mb-3 opacity-40" />
@@ -89,13 +97,13 @@ export default function ClassesView() {
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => setShowAdd(true)}
+            onClick={() => setShowAdd(true)} data-tour="neue-klasse"
             className="flex items-center justify-center gap-2 py-3 border-2 border-dashed border-stone-300 rounded-2xl text-stone-500 min-h-[52px]"
           >
             <Plus size={18} /><span className="text-sm font-medium">Neue Klasse</span>
           </button>
           <button
-            onClick={() => navigate('/grades/webuntis-klassen')}
+            onClick={() => navigate('/grades/webuntis-klassen')} data-tour="aus-webuntis"
             className="flex items-center justify-center gap-2 py-3 border-2 border-dashed border-stone-300 rounded-2xl text-stone-500 min-h-[52px]"
           >
             <Download size={18} /><span className="text-sm font-medium">Aus WebUntis</span>

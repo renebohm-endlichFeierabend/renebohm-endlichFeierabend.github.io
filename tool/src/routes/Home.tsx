@@ -1,5 +1,6 @@
 import { GraduationCap, CheckSquare, Settings, ChevronRight, Cloud, CalendarClock, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
 import { useStore } from '../data/store';
 import { COCKPIT } from '../data/serverSync';
 import { toDateKey } from '../data/dates';
@@ -49,6 +50,17 @@ export default function Home() {
   const navigate = useNavigate();
   const { classes, todos, videos, meditationSessions, plannedExams, yogaFlows, driveConfig, onedriveKonto, syncStatus, settings, feierabendLogs } = useStore();
 
+  // Abschluss der Start-Tour: sagen, wo es weitergeht (jede Seite hat ihre eigene Tour)
+  const startSchritte = useMemo<TourSchritt[]>(() => [...TOUR_START, classes.length ? {
+    ziel: '', titel: 'Weiter in deiner Klasse',
+    text: 'Jede Seite erklärt sich beim ersten Öffnen selbst. Öffne jetzt eine Klasse: Dort geht es weiter mit SoMi-Tag, Klausuren, Quartal und Zeugnisnoten.',
+    aktion: { text: 'Zu meinen Klassen', onClick: () => navigate('/grades') },
+  } : {
+    ziel: '', titel: 'Als Nächstes: deine Klassen',
+    text: 'Hol deine Kurse aus WebUntis, mit Schülerlisten und Klassenarbeiten. Danach erklärt die Klassenseite den Rest.',
+    aktion: { text: 'Kurse aus WebUntis holen', onClick: () => navigate('/grades/webuntis-klassen') },
+  }], [classes.length, navigate]);
+
   const leer = !hatInhalt({ classes, todos, videos, meditationSessions, plannedExams, feierabendLogs, yogaFlows });
   if (!COCKPIT && leer && !settings.willkommenErledigt) return <Willkommen />;
   const anrede = settings.lehrerName || (COCKPIT ? 'René' : '');
@@ -78,7 +90,7 @@ export default function Home() {
       </div>
 
       {!COCKPIT && <InstallHinweis />}
-      <Tour id="start" schritte={TOUR_START} />
+      <Tour id="start" schritte={startSchritte} />
 
       <TodayPanel />
 
