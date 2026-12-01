@@ -103,7 +103,7 @@ export default function InstallHinweis() {
   };
 
   return (
-    <div className="p-4 rounded-2xl border border-stone-200/60 bg-white/60 text-stone-800">
+    <div className="p-4 rounded-2xl border border-stone-200/60 bg-white/60 text-stone-800" data-tour="installieren">
       <div className="flex items-start gap-3">
         <div className="p-2 rounded-xl bg-stone-100 flex-shrink-0"><Download size={18} className="text-stone-700" /></div>
         <div className="flex-1">

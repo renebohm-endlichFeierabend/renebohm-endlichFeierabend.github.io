@@ -12,6 +12,7 @@ const TOUR_START: TourSchritt[] = [
   { ziel: 'noten', titel: 'Noten', text: 'Deine Klassen und Kurse. Dort trägst du SoMi und Klausuren ein, schließt Quartale ab und überträgst nach WebUntis.' },
   { ziel: 'klassenarbeiten', titel: 'Klassenarbeiten', text: 'Termine planen und eine Frist für die Korrektur setzen. Die Korrektur erscheint dann als Aufgabe.' },
   { ziel: 'aufgaben', titel: 'Aufgaben', text: 'Deine ToDos mit Fälligkeit, damit nichts im Kopf bleiben muss.' },
+  { ziel: 'installieren', titel: 'Als App installieren', text: 'Mit einem Symbol auf dem Startbildschirm öffnet sich das Notenbuch wie eine App, im eigenen Fenster und auch offline. „So geht’s“ zeigt die Schritte für dein Gerät.' },
   { ziel: 'einstellungen', titel: 'Einstellungen', text: 'Abgleich zwischen Geräten (OneDrive oder Google Drive), Backup und wie stark SoMi und Klausuren in die Zeugnisnote eingehen.' },
 ];
 import { hatInhalt } from '../data/serverSync';
