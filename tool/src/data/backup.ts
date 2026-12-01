@@ -12,6 +12,6 @@ export async function leseBackup(file: File): Promise<AppData> {
 
 export function backupFrage(data: AppData): string {
   const stand = new Date(data.lastModified).toLocaleString('de-DE');
-  return `Backup vom ${stand} einspielen?\n\n${data.classes.length} Klassen, ${data.todos.length} Aufgaben, ${data.videos.length} Videos.\n` +
+  return `Backup vom ${stand} einspielen?\n\n${data.classes.length} Klassen, ${data.todos.length} Aufgaben.\n` +
     `ACHTUNG: Die aktuellen Daten auf diesem Gerät werden ersetzt.`;
 }

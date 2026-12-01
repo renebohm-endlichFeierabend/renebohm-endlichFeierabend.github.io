@@ -19,7 +19,6 @@ import SomiArten from './routes/Grades/SomiArten';
 import ExamPlanner from './routes/Exams/ExamPlanner';
 import FeierabendCheck from './routes/Feierabend/FeierabendCheck';
 import TodosView from './routes/Todos/TodosView';
-import VideosView from './routes/Videos/VideosView';
 import DriveSyncSettings from './routes/Settings/DriveSync';
 
 function AppRoutes() {
@@ -43,7 +42,6 @@ function AppRoutes() {
         <Route path="/exams" element={<ExamPlanner />} />
         <Route path="/feierabend" element={<FeierabendCheck />} />
         <Route path="/todos" element={<TodosView />} />
-        <Route path="/videos" element={<VideosView />} />
         <Route path="/settings" element={<DriveSyncSettings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

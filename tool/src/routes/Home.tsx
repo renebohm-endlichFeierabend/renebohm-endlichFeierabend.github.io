@@ -1,4 +1,4 @@
-import { GraduationCap, CheckSquare, Youtube, Settings, ChevronRight, Cloud, CalendarClock, Moon } from 'lucide-react';
+import { GraduationCap, CheckSquare, Settings, ChevronRight, Cloud, CalendarClock, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../data/store';
 import { COCKPIT } from '../data/serverSync';
@@ -107,12 +107,6 @@ export default function Home() {
             {openTodos > 99 ? '99+' : openTodos}
           </div>
         ) : undefined}
-      />
-      <ModuleCard
-        icon={<Youtube size={22} className="text-stone-700" />}
-        title="Videos"
-        subtitle={`${videos.length} gespeichert`}
-        onClick={() => navigate('/videos')}
       />
       <ModuleCard
         icon={<Moon size={22} className="text-stone-700" />}
