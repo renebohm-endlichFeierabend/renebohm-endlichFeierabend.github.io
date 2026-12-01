@@ -17,6 +17,8 @@ export interface Student {
   /** Entschiedene SoMi-Quartalsnoten (Quartal 1 bzw. 3), Schlüssel = termKey des Halbjahres.
    *  Gesetzt beim Abschließen des Quartals oder beim Übertragen der SoMi-Quartalsnote nach WebUntis. */
   quartalsnoten?: Record<string, Quartalsnote>;
+  /** Entschiedene Zeugnisnote je Halbjahr (termKey), seit 2026-12-01. schnitt = Vorschlagswert beim Festlegen. */
+  zeugnisnoten?: Record<string, Quartalsnote>;
 }
 
 export interface Quartalsnote {

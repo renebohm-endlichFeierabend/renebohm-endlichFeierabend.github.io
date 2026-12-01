@@ -12,6 +12,7 @@ import ClassStats from './routes/Grades/ClassStats';
 import WebUntisTransfer from './routes/Grades/WebUntisTransfer';
 import WebUntisCode from './routes/Grades/WebUntisCode';
 import QuartalAbschluss from './routes/Grades/QuartalAbschluss';
+import ZeugnisAbschluss from './routes/Grades/ZeugnisAbschluss';
 import WebUntisImport from './routes/Grades/WebUntisImport';
 import WebUntisKlassen from './routes/Grades/WebUntisKlassen';
 import SomiArten from './routes/Grades/SomiArten';
@@ -38,6 +39,7 @@ function AppRoutes() {
         <Route path="/grades/:classId/webuntis" element={<WebUntisTransfer />} />
         <Route path="/grades/:classId/webuntis-code" element={<WebUntisCode />} />
         <Route path="/grades/:classId/quartal" element={<QuartalAbschluss />} />
+        <Route path="/grades/:classId/zeugnis" element={<ZeugnisAbschluss />} />
         <Route path="/exams" element={<ExamPlanner />} />
         <Route path="/feierabend" element={<FeierabendCheck />} />
         <Route path="/todos" element={<TodosView />} />

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { MessageCircle, FileText, Plus, Trash2, ChevronRight, BarChart3, Upload, Copy, Lock } from 'lucide-react';
+import { MessageCircle, FileText, Plus, Trash2, ChevronRight, BarChart3, Upload, Copy, Lock, Award } from 'lucide-react';
+import { istOberstufe, mitPunkten } from './ZeugnisAbschluss';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useStore } from '../../data/store';
@@ -16,6 +17,7 @@ const TOUR_KLASSE: TourSchritt[] = [
   { ziel: 'somi-tag', titel: 'SoMi-Tag', text: 'Nach der Stunde: Bezeichnung wählen, dann alle nacheinander mit einem Tipp bewerten. Wer gefehlt hat, wird übersprungen.' },
   { ziel: 'klausur', titel: 'Klausur', text: 'Die Noten einer Klassenarbeit oder Klausur für alle auf einmal eintragen, auch mit Zwischennoten wie 2,4.' },
   { ziel: 'quartal', titel: 'Quartal abschließen', text: 'Am Quartalsende entscheidest du je Kind die SoMi-Quartalsnote; vorgeschlagen wird die nächste Notenstufe. Noten danach zählen zum nächsten Quartal.' },
+  { ziel: 'zeugnis', titel: 'Zeugnisnoten', text: 'Am Halbjahresende: Vorschlag aus SoMi und Klassenarbeiten, du entscheidest je Kind die Zeugnisnote. In der Oberstufe mit Tendenz und Punkten.' },
   { ziel: 'statistik', titel: 'Statistik', text: 'Notenspiegel und Schnitt je Klausur, zum Beispiel für die Genehmigung einer Klassenarbeit.' },
   { ziel: 'webuntis', titel: 'Nach WebUntis', text: 'Noten mit einem Tipp in WebUntis eintragen, nach Anmeldung mit deinem WebUntis-Konto. Der WebUntis-Code ist der Weg über ein Lesezeichen direkt in WebUntis.' },
   { ziel: 'schueler', titel: 'Einzelne Kinder', text: 'Antippen zeigt alle Noten, Beobachtungen und Notizen. Rechts steht der Vorschlag für die Zeugnisnote aus SoMi und Klassenarbeiten.' },
@@ -159,6 +161,17 @@ export default function ClassOverview() {
 
       {cls.students.length > 0 && (
         <button
+          onClick={() => navigate(`/grades/${cls.id}/zeugnis?term=${activeTermKey}`)} data-tour="zeugnis"
+          className="w-full flex items-center justify-center gap-2 p-3 mb-2 bg-white border border-stone-200 text-stone-700 rounded-2xl min-h-[48px]"
+        >
+          <Award size={16} /><span className="text-xs font-medium">
+            {cls.students.some((st) => st.zeugnisnoten?.[activeTermKey]) ? 'Zeugnisnoten ansehen/ändern' : 'Zeugnisnoten festlegen'}
+          </span>
+        </button>
+      )}
+
+      {cls.students.length > 0 && (
+        <button
           onClick={() => navigate(`/grades/${cls.id}/stats?term=${activeTermKey}`)} data-tour="statistik"
           className="w-full flex items-center justify-center gap-2 p-3 mb-4 bg-white border border-stone-200 text-stone-700 rounded-2xl min-h-[48px]"
         >
@@ -218,6 +231,7 @@ export default function ClassOverview() {
                     <span className="whitespace-nowrap">SoMi: {formatGrade(data.somiAvg)}</span>
                     {qn && <span className="whitespace-nowrap text-stone-700 font-medium">· {zeitraumName(activeTermKey, 'q1').replace('Quartal ', 'Q')}: {qn.note}</span>}
                     <span className="whitespace-nowrap">· Kl: {formatGrade(data.examAvg)}</span>
+                    {student.zeugnisnoten?.[activeTermKey] && <span className="whitespace-nowrap text-stone-800 font-medium">· Zeugnis: {mitPunkten(student.zeugnisnoten[activeTermKey].note, istOberstufe(cls))}</span>}
                   </div>
                   {somiQuartale(student, cls, activeTermKey).filter((q) => !(qn && q.zeitraum === 'q1')).length > 0 && (
                     <div className="text-xs text-cyan-700 flex flex-wrap gap-x-2" aria-label="SoMi-Quartalsnoten">

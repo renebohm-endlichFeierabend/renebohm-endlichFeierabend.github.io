@@ -108,6 +108,9 @@ export default function StudentDetail() {
           <Info hell className="mb-2 [&>div:first-child]:justify-center" titel={<span className="text-xs uppercase tracking-widest text-stone-400">Voraussichtliche Zeugnisnote</span>}>{TEXT_ZEUGNISNOTE}</Info>
           <div className="text-5xl font-light font-display">{formatGrade(data.finalGrade)}</div>
           <div className="text-xs text-stone-400 mt-1">Vorschlag gerundet: {roundToGrade(data.finalGrade)} · SoMi {settings.somiWeight} % / Klausur {100 - settings.somiWeight} %</div>
+          {student.zeugnisnoten?.[termKey] && (
+            <div className="mt-2 inline-block px-3 py-1 rounded-full bg-stone-700 text-xs text-stone-100">Zeugnisnote festgelegt: {student.zeugnisnoten[termKey].note}</div>
+          )}
           <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-stone-700">
             <div>
               <div className="text-[10px] uppercase tracking-wider text-stone-400">SoMi Ø</div>
