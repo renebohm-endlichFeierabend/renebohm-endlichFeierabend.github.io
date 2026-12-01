@@ -6,6 +6,8 @@ import { leseNamensliste, schuelerAus, beispielklasse } from '../data/klassenvor
 import { leseBackup, backupFrage } from '../data/backup';
 import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../data/onedriveSync';
 import type { Class } from '../types';
+import { erkennen, anleitung, installiert } from '../components/InstallHinweis';
+import { COCKPIT } from '../data/serverSync';
 
 // Einführung beim ersten Öffnen der öffentlichen Fassung (seit 2026-12-01): Name, dann die Wahl,
 // wie die erste Klasse ins Notenbuch kommt. Erscheint nur, solange es keine Daten gibt und sie
@@ -42,6 +44,10 @@ export default function Willkommen() {
   const [meldung, setMeldung] = useState('');
   const dateiRef = useRef<HTMLInputElement>(null);
   const namen = leseNamensliste(namenText);
+  // iPhone/iPad: Die App auf dem Home-Bildschirm übernimmt nichts aus Safari. Deshalb vorher installieren.
+  const geraet = erkennen();
+  const iosImBrowser = !COCKPIT && geraet.geraet === 'ios' && !installiert();
+  const [iosOffen, setIosOffen] = useState(false);
 
   const fertig = { ...settings, lehrerName: name.trim() || settings.lehrerName, willkommenErledigt: true };
   const klasseAnlegen = async (k: Class) => {
@@ -71,6 +77,17 @@ export default function Willkommen() {
           {name.trim() ? 'Weiter' : 'Ohne Namen weiter'}
         </button>
         <p className="text-xs text-stone-400 mt-4">Alles bleibt auf deinem Gerät, solange du keinen Abgleich (OneDrive) einrichtest.</p>
+        {iosImBrowser && (
+          <div className="mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+            <b>Tipp fürs iPhone und iPad:</b> Erst als App installieren, dann einrichten. Die App auf dem Home-Bildschirm
+            übernimmt nichts, was du hier in Safari einträgst.
+            {iosOffen ? (
+              <ol className="list-decimal pl-5 mt-2 space-y-1">{anleitung('ios', geraet.browser).schritte.map((x) => <li key={x}>{x}</li>)}</ol>
+            ) : (
+              <button onClick={() => setIosOffen(true)} className="block mt-2 underline min-h-[32px]">So geht’s</button>
+            )}
+          </div>
+        )}
       </div>
     );
   }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
+import { useStore } from '../data/store';
 
 // Hinweis „Als App installieren“ (seit 2026-11-30), je nach Gerät und Browser mit der passenden
 // Anleitung. Nur in der öffentlichen Fassung (https); in der installierten App selbst unsichtbar.
@@ -7,22 +8,25 @@ import { Download, X } from 'lucide-react';
 // den Installationsdialog öffnet (beforeinstallprompt).
 
 const WEG = 'notenbuch-install-hinweis-weg';
+/** Ereignis, mit dem andere Stellen (z. B. die Tour) den Installationsweg öffnen. */
+export const INSTALLIEREN = 'notenbuch-installieren';
+export const installierenAnstossen = () => window.dispatchEvent(new Event(INSTALLIEREN));
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-function installiert(): boolean {
+export function installiert(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches
     || window.matchMedia('(display-mode: window-controls-overlay)').matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
-type Geraet = 'ios' | 'android' | 'windows' | 'mac' | 'linux' | 'anders';
-type Browser = 'safari' | 'chrome' | 'edge' | 'firefox' | 'samsung' | 'anders';
+export type Geraet = 'ios' | 'android' | 'windows' | 'mac' | 'linux' | 'anders';
+export type Browser = 'safari' | 'chrome' | 'edge' | 'firefox' | 'samsung' | 'anders';
 
-function erkennen(): { geraet: Geraet; browser: Browser } {
+export function erkennen(): { geraet: Geraet; browser: Browser } {
   const ua = navigator.userAgent;
   // iPadOS meldet sich als Mac; erkennbar am Touchscreen.
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -34,7 +38,7 @@ function erkennen(): { geraet: Geraet; browser: Browser } {
   return { geraet, browser };
 }
 
-function anleitung(geraet: Geraet, browser: Browser): { titel: string; schritte: string[]; hinweis?: string } {
+export function anleitung(geraet: Geraet, browser: Browser, hatDaten = false): { titel: string; schritte: string[]; hinweis?: string } {
   if (geraet === 'ios') {
     const ipad = navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(navigator.userAgent);
     const wo = browser === 'safari' ? (ipad ? 'Es liegt oben rechts.' : 'Es liegt unten in der Leiste, ggf. erst auf „…“ tippen.') : 'Es liegt in der Adressleiste.';
@@ -45,8 +49,10 @@ function anleitung(geraet: Geraet, browser: Browser): { titel: string; schritte:
         'In der Liste nach unten wischen bzw. auf „Mehr“ tippen.',
         '„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.',
       ],
-      hinweis: browser === 'safari' ? undefined
-        : 'Fehlt der Eintrag, die Seite in Safari öffnen und dort hinzufügen.',
+      // Die App auf dem Home-Bildschirm hat einen eigenen Speicher, getrennt von Safari (nach unserem Wissen).
+      hinweis: [browser === 'safari' ? '' : 'Fehlt der Eintrag, die Seite in Safari öffnen und dort hinzufügen.',
+        hatDaten ? 'Wichtig: Die App übernimmt deine Daten aus Safari nicht. Vorher Einstellungen → Backup → Exportieren und in der App „Von einem anderen Gerät“ einspielen, oder OneDrive verbinden.' : '',
+      ].filter(Boolean).join(' ') || undefined,
     };
   }
   if (geraet === 'android') {
@@ -77,6 +83,7 @@ export default function InstallHinweis() {
   const [offen, setOffen] = useState(false);
   const [ereignis, setEreignis] = useState<InstallEvent | null>(null);
   const [fertig, setFertig] = useState(installiert());
+  const hatDaten = useStore((s) => s.classes.length > 0);
 
   useEffect(() => {
     const merken = (e: Event) => { e.preventDefault(); setEreignis(e as InstallEvent); };
@@ -89,10 +96,6 @@ export default function InstallHinweis() {
     };
   }, []);
 
-  if (weg || fertig) return null;
-  const { geraet, browser } = erkennen();
-  const a = anleitung(geraet, browser);
-
   const ausblenden = () => { try { localStorage.setItem(WEG, '1'); } catch { /* egal */ } setWeg(true); };
   const installieren = async () => {
     if (!ereignis) { setOffen(true); return; }
@@ -101,6 +104,17 @@ export default function InstallHinweis() {
     if (outcome === 'accepted') setFertig(true);
     setEreignis(null);
   };
+
+  // Von der Tour angestoßen: Installationsdialog (wo vorhanden) oder Anleitung aufklappen
+  useEffect(() => {
+    const los = () => { if (ereignis) { installieren(); } else { setWeg(false); setOffen(true); } };
+    window.addEventListener(INSTALLIEREN, los);
+    return () => window.removeEventListener(INSTALLIEREN, los);
+  });
+
+  if (weg || fertig) return null;
+  const { geraet, browser } = erkennen();
+  const a = anleitung(geraet, browser, hatDaten);
 
   return (
     <div className="p-4 rounded-2xl border border-stone-200/60 bg-white/60 text-stone-800" data-tour="installieren">

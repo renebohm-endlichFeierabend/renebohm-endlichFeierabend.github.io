@@ -12,10 +12,13 @@ export interface TourSchritt {
   ziel: string;              // data-tour-Wert; '' = ohne Hervorhebung, Karte in der Mitte (z. B. Abschluss)
   titel: string;
   text: string;
-  aktion?: { text: string; onClick: () => void };   // zusätzlicher Knopf, beendet die Tour
+  /** Zusätzlicher Knopf. Normal beendet er die Tour; mit pausieren: true blendet er sie nur aus,
+   *  und sie macht beim nächsten Öffnen mit dem folgenden Schritt weiter (z. B. „Jetzt installieren“). */
+  aktion?: { text: string; onClick: () => void; pausieren?: boolean };
 }
 
 const PRAEFIX = 'notenbuch-tour-';
+const STAND = 'notenbuch-tourstand-';   // zuletzt gezeigter Schritt (ziel) einer unterbrochenen Tour
 const START = 'notenbuch-tour-start';
 
 function gesehen(id: string): boolean {
@@ -27,9 +30,16 @@ function merke(id: string): void {
 /** Alle Touren wieder auf „nicht gesehen“ (Einstellungen → Einführung zurücksetzen). */
 export function tourenZuruecksetzen(): void {
   try {
-    Object.keys(localStorage).filter((k) => k.startsWith(PRAEFIX)).forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage).filter((k) => k.startsWith(PRAEFIX) || k.startsWith(STAND)).forEach((k) => localStorage.removeItem(k));
   } catch { /* egal */ }
 }
+function standLesen(id: string): string | null {
+  try { return localStorage.getItem(STAND + id); } catch { return null; }
+}
+function standMerken(id: string, zielName: string | null): void {
+  try { if (zielName === null) localStorage.removeItem(STAND + id); else localStorage.setItem(STAND + id, zielName); } catch { /* egal */ }
+}
+
 export function starteTour(id: string): void {
   window.dispatchEvent(new CustomEvent(START, { detail: id }));
 }
@@ -54,12 +64,23 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
   const vorhanden = schritte.filter(da);   // beim Rendern ermittelt
   const schritt = aktiv ? vorhanden[index] : undefined;
 
-  const beenden = useCallback(() => { merke(id); setAktiv(false); setIndex(0); }, [id]);
+  const beenden = useCallback(() => { merke(id); standMerken(id, null); setAktiv(false); setIndex(0); }, [id]);
+  const pausieren = useCallback((naechster: string | null) => {
+    if (naechster) standMerken(id, naechster); else { merke(id); standMerken(id, null); }
+    setAktiv(false); setIndex(0);
+  }, [id]);
 
   // Von selbst beim ersten Besuch (nur öffentliche Fassung), kurz verzögert, damit die Seite steht.
   useEffect(() => {
     if (!auto || COCKPIT || gesehen(id)) return;
-    const t = setTimeout(() => { if (schritte.some((s) => s.ziel && ziel(s.ziel))) { setIndex(0); setAktiv(true); } }, 600);
+    const t = setTimeout(() => {
+      const liste = schritte.filter(da);
+      if (!liste.some((s) => s.ziel)) return;
+      // Unterbrochene Tour (Seite verlassen, App installiert …): beim gemerkten Schritt weitermachen.
+      const gemerkt = standLesen(id);
+      const ab = gemerkt ? liste.findIndex((s) => s.ziel === gemerkt) : -1;
+      setIndex(ab > 0 ? ab : 0); setAktiv(true);
+    }, 600);
     return () => clearTimeout(t);
   }, [id, auto, schritte]);
 
@@ -69,6 +90,9 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
     window.addEventListener(START, h);
     return () => window.removeEventListener(START, h);
   }, [id]);
+
+  // Fortschritt merken, solange die Tour läuft (für den Fall, dass die Seite geschlossen wird)
+  useEffect(() => { if (aktiv && schritt?.ziel) standMerken(id, schritt.ziel); }, [aktiv, schritt, id]);
 
   // Ziel ins Bild holen und Position verfolgen
   useLayoutEffect(() => {
@@ -133,7 +157,7 @@ export default function Tour({ id, schritte, auto = true }: { id: string; schrit
         <div id="tour-titel" className="font-medium mb-1">{schritt.titel}</div>
         <p className="text-sm text-stone-600 leading-relaxed">{schritt.text}</p>
         {schritt.aktion && (
-          <button onClick={() => { beenden(); schritt.aktion!.onClick(); }}
+          <button onClick={() => { if (schritt.aktion!.pausieren) pausieren(vorhanden[index + 1]?.ziel ?? null); else beenden(); schritt.aktion!.onClick(); }}
             className="w-full mt-3 py-2.5 rounded-xl bg-stone-800 text-stone-50 text-sm font-medium min-h-[44px]">{schritt.aktion.text}</button>
         )}
         <div className="flex items-center gap-2 mt-3">
