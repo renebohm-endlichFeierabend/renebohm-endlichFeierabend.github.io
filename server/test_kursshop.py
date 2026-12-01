@@ -634,3 +634,60 @@ def test_altes_paket_verborgen_aber_aktiv(shop):
     p = kursshop.konfig()["produkte"]["paket-alle-3"]
     assert p.get("sichtbar") is False and "paket-alle-3" in kursshop.produkte() and "paket-alle-3" not in kursshop.kaufbar()
     assert kursshop.produkte()["klausuren-mit-ki"]["moodle_kurs_id"] == 39
+
+
+# --------------------------------------------------------------------------- Doppelkauf, Admin-Adresse (Testkauf 01.12.2026)
+
+def _kauf(shop, eid, pi, produkt="moodle-kurse-mit-ki"):
+    nr, daten = bestellen(shop, produkt) if produkt == "moodle-kurse-mit-ki" else _ohne_seite(produkt)
+    ev = checkout_event(nr, daten, eid=eid)
+    ev["data"]["object"]["payment_intent"] = pi
+    assert senden(shop, ev).json()["ergebnis"] == "freigeschaltet"
+    return nr
+
+
+def _ohne_seite(produkt):
+    import kursshop
+    nr = kursshop.neue_bestellnr()
+    return nr, kursshop.checkout_daten(nr, produkt, kursshop.produkte()[produkt], "price_x", int(time.time()))
+
+
+def test_doppelkauf_meldet_und_erstattung_behaelt_kurs(shop):
+    _kauf(shop, "evt_a", "pi_a")
+    assert not any("gekauft" in m[1] for m in shop.admin())
+    nr2 = _kauf(shop, "evt_b", "pi_b")
+    (meldung,) = [m for m in shop.admin() if "Doppelt gekauft" in m[1]]
+    assert nr2 in meldung[1] and "erstatten" in meldung[2]
+    (u,) = shop.moodle.users.values()
+    ch = {"id": "ch_b", "payment_intent": "pi_b", "refunded": True, "amount_refunded": 2900}
+    r = senden(shop, {"id": "evt_rb", "type": "charge.refunded", "data": {"object": ch}}).json()["ergebnis"]
+    assert "nicht ausgetragen" in r and shop.moodle.enrol == {(u["id"], 31)}
+    # Erstattung des ersten Kaufs trägt dann wirklich aus
+    ch = {"id": "ch_a", "payment_intent": "pi_a", "refunded": True, "amount_refunded": 2900}
+    senden(shop, {"id": "evt_ra", "type": "charge.refunded", "data": {"object": ch}})
+    assert shop.moodle.enrol == set()
+
+
+def test_paket_nach_einzelkurs_teilweise_und_erstattung(shop):
+    _kauf(shop, "evt_a", "pi_a")                       # Kurs 31
+    _kauf(shop, "evt_p", "pi_p", "paket-alle-4")       # 31, 36, 37, 39
+    assert any("Teilweise schon gekauft" in m[1] for m in shop.admin())
+    (u,) = shop.moodle.users.values()
+    ch = {"id": "ch_p", "payment_intent": "pi_p", "refunded": True, "amount_refunded": 4500}
+    r = senden(shop, {"id": "evt_rp", "type": "charge.refunded", "data": {"object": ch}}).json()["ergebnis"]
+    assert "36, 37, 39" in r and shop.moodle.enrol == {(u["id"], 31)}
+
+
+def test_admin_adresse_klaerung_nennt_ursache(shop, monkeypatch):
+    import kursshop
+    nr, daten = bestellen(shop)
+    echt = kursshop.moodle_aufruf
+
+    def moodle(funktion, **params):  # Admin-Konto: für den Webservice unsichtbar, Anlegen scheitert
+        if funktion == "core_user_create_users":
+            raise kursshop.Klaerung("Moodle core_user_create_users: invalidparameter Ungültiger Parameterwert")
+        return echt(funktion, **params)
+    monkeypatch.setattr(kursshop, "moodle_aufruf", moodle)
+    assert senden(shop, checkout_event(nr, daten)).status_code == 200
+    assert any("Admin-Konto" in m[2] for m in shop.admin())
+    assert zeilen(shop, "SELECT status FROM kauf_bestellungen")[0][0] == "klaerung"

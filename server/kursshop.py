@@ -503,8 +503,54 @@ def moodle_konto(email: str, name: str) -> tuple[int, str, str | None, bool]:
         passwort = startpasswort()
         konto["password"] = passwort
         konto["preferences"] = [{"type": "auth_forcepasswordchange", "value": "1"}]
-    neu = moodle_aufruf("core_user_create_users", users=[konto])
+    try:
+        neu = moodle_aufruf("core_user_create_users", users=[konto])
+    except Klaerung as e:
+        if "invalidparameter" in str(e):
+            raise Klaerung(f"{e} – Mögliche Ursache: Die Adresse gehört schon zu einem Moodle-Konto, das der "
+                           "Webservice nicht sieht (z. B. ein Admin-Konto). Dann den Kurs von Hand einschreiben "
+                           "oder mit einer anderen Adresse kaufen und diese Bestellung erstatten.") from e
+        raise
     return int(neu[0]["id"]), neu[0]["username"], passwort, True
+
+
+def weiter_gebucht(con: sqlite3.Connection, b) -> set[int]:
+    """Moodle-Kurse, die dasselbe Konto über andere aktive Einzelkäufe hat (bleiben bei einer Erstattung)."""
+    alle, kurse = produkte(), set()
+    for r in con.execute("SELECT produkt FROM kauf_bestellungen WHERE moodle_userid = ? AND status = 'aktiv' "
+                         "AND art = 'einzelkurs' AND bestellnr != ?", (b["moodle_userid"], b["bestellnr"])):
+        if r["produkt"] in alle:
+            kurse |= set(kurs_ids(alle[r["produkt"]]))
+    return kurse
+
+
+def schon_gekauft(con: sqlite3.Connection, nr: str, userid: int, p: dict) -> tuple[list[str], bool]:
+    """Frühere aktive Käufe desselben Moodle-Kontos, die diesen Kauf ganz oder teilweise abdecken.
+
+    Gibt (Titel der überschneidenden Käufe, ganz abgedeckt) zurück. Grundlage sind nur Käufe aus diesem Shop,
+    keine Einschreibungen von Hand.
+    """
+    alle = produkte()
+    titel, kurse, abo = [], set(), False
+    for r in con.execute("SELECT produkt FROM kauf_bestellungen WHERE moodle_userid = ? AND status = 'aktiv' "
+                         "AND bestellnr != ?", (userid, nr)):
+        q = alle.get(r["produkt"])
+        if q is None:
+            continue
+        if q["art"] == "abo":
+            abo = True
+            if p["art"] == "abo":
+                titel.append(q["titel"])
+            continue
+        if p["art"] == "einzelkurs" and set(kurs_ids(q)) & set(kurs_ids(p)):
+            titel.append(q["titel"])
+            kurse |= set(kurs_ids(q))
+    if p["art"] == "abo":
+        return titel, bool(titel)
+    ganz = set(kurs_ids(p)) <= kurse
+    if abo and not titel:  # Abo deckt alle Bezahlkurse ab, solange es läuft
+        return ["Abo (läuft noch)"], False
+    return titel, ganz
 
 
 def kohorte_hinzufuegen(p: dict, userid: int) -> None:
@@ -614,6 +660,14 @@ def checkout_fertig(con: sqlite3.Connection, s: dict) -> str:
     admin_melden(f"Neuer Kauf: {p['titel']} ({nr})",
                  f"Bestellung {nr}\nProdukt: {p['titel']} ({preis_text(p)})\nE-Mail: {email}\nLand: {land or '?'}\n"
                  f"Moodle: {username} (id {userid}, {'neu' if neu else 'vorhanden'})\n")
+    doppelt, ganz = schon_gekauft(con, nr, userid, p)
+    if doppelt:
+        admin_melden(f"{'Doppelt gekauft' if ganz else 'Teilweise schon gekauft'}: {p['titel']} ({nr})",
+                     f"Das Moodle-Konto {username} (id {userid}, {email}) hatte schon: {', '.join(doppelt)}.\n"
+                     + ("Der Kauf bringt nichts Neues. Bitte im Stripe-Dashboard erstatten; der Kurs bleibt "
+                        "erhalten, weil er über den früheren Kauf weiter gebucht ist.\n" if ganz else
+                        "Ein Teil war schon vorhanden. Eine Anrechnung gibt es nicht; ob erstattet wird, "
+                        "entscheidest du.\n"))
     if land != "DE":
         admin_melden(f"Kauf außerhalb Deutschlands ({nr})",
                      f"Rechnungsland laut Stripe: {land or 'unbekannt'}. Zum Start verkaufen wir nur nach Deutschland "
@@ -669,11 +723,11 @@ def abo_geaendert(con: sqlite3.Connection, sub: dict) -> str:
     return "keine Änderung"
 
 
-def austragen_melden(b: sqlite3.Row, p: dict, anlass: str, warum: str) -> None:
+def austragen_melden(b: sqlite3.Row, p: dict, anlass: str, warum: str, kurse: list[int] | None = None) -> None:
     admin_melden(f"Bitte austragen: {anlass} ({b['bestellnr']})",
                  f"{anlass} zu Bestellung {b['bestellnr']} ({p['titel']}, {b['email']}).\n{warum}\n"
                  f"Bitte im Moodle Benutzer {b['moodle_username']} (id {b['moodle_userid']}) austragen aus:\n"
-                 + "".join(f"  Kurs {k}: {moodle_url()}/user/index.php?id={k}\n" for k in kurs_ids(p)))
+                 + "".join(f"  Kurs {k}: {moodle_url()}/user/index.php?id={k}\n" for k in (kurse or kurs_ids(p))))
 
 
 def abo_sofort_beenden(b: sqlite3.Row, anlass: str) -> str:
@@ -722,18 +776,23 @@ def zahlung_zurueck(con: sqlite3.Connection, obj: dict, typ: str) -> str:
         ergebnis = abo_sofort_beenden(b, anlass)
         ergebnis += "; " + kohorte_entfernen(p, b, anlass)
         admin_melden(f"{anlass} beim Abo ({b['bestellnr']})", f"{b['email']}: {ergebnis}.\n")
+    elif not (austragen := [k for k in kurs_ids(p) if k not in weiter_gebucht(con, b)]):
+        ergebnis = "nicht ausgetragen, der Kurs ist über einen anderen Kauf weiter gebucht"
+        admin_melden(f"{anlass}: nicht ausgetragen ({b['bestellnr']})", f"{b['email']}: {ergebnis}.\n")
     elif schalter("KURSSHOP_AUSTRAGEN", standard=True):
         try:
             moodle_aufruf("enrol_manual_unenrol_users", enrolments=[
-                {"roleid": 5, "userid": b["moodle_userid"], "courseid": k} for k in kurs_ids(p)])
-            ergebnis = "aus dem Kurs ausgetragen" if len(kurs_ids(p)) == 1 else "aus allen Kursen des Pakets ausgetragen"
+                {"roleid": 5, "userid": b["moodle_userid"], "courseid": k} for k in austragen])
+            ergebnis = ("aus dem Kurs ausgetragen" if len(kurs_ids(p)) == 1 else
+                        "aus allen Kursen des Pakets ausgetragen" if len(austragen) == len(kurs_ids(p)) else
+                        f"aus den Kursen {', '.join(map(str, austragen))} ausgetragen, die übrigen sind anders gebucht")
             admin_melden(f"{anlass}: ausgetragen ({b['bestellnr']})", f"{b['email']}: {ergebnis}.\n")
         except Klaerung as e:
             ergebnis = "Austragen fehlgeschlagen, Verwaltung benachrichtigt"
-            austragen_melden(b, p, anlass, f"Automatisches Austragen fehlgeschlagen: {e}")
+            austragen_melden(b, p, anlass, f"Automatisches Austragen fehlgeschlagen: {e}", austragen)
     else:
         ergebnis = "Austragen nötig, Verwaltung benachrichtigt"
-        austragen_melden(b, p, anlass, "Automatisches Austragen ist abgeschaltet (KURSSHOP_AUSTRAGEN=0).")
+        austragen_melden(b, p, anlass, "Automatisches Austragen ist abgeschaltet (KURSSHOP_AUSTRAGEN=0).", austragen)
     bestellung_setzen(con, b["bestellnr"], status="erstattet", beendet_am=w.jetzt(), notiz=f"{anlass}: {ergebnis}")
     log.info("Bestellung %s: %s, %s", b["bestellnr"], anlass, ergebnis)
     return ergebnis
