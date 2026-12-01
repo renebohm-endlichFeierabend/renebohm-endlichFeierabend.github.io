@@ -100,6 +100,12 @@ Bestellung ihren Status):
 | `customer.subscription.deleted` | aus Kohorte entfernen (`core_cohort_delete_cohort_members`) |
 | `charge.refunded` (vollständig), `charge.dispute.created` | Einzelkurs: austragen (`enrol_manual_unenrol_users`, Standard an; schlägt es fehl oder ist `KURSSHOP_AUSTRAGEN=0`: Mail an bohm mit Benutzer, Kurs und Link). Abo: in Stripe **sofort** kündigen (`DELETE /v1/subscriptions/…`), dann aus der Kohorte entfernen, Mail an bohm. Teilerstattung: nur Mail |
 
+**Doppelkauf:** Hat dasselbe Moodle-Konto einen Kurs schon über einen aktiven Kauf aus dem Shop, meldet der Webhook
+„Doppelt gekauft“ bzw. „Teilweise schon gekauft“ an `KURSSHOP_ADMIN_MAIL` (keine automatische Erstattung). Eine
+Erstattung trägt nur aus Kursen aus, die nicht über einen anderen aktiven Einzelkauf gebucht sind. Einschreibungen
+von Hand kennt der Shop nicht. **Admin-Adressen:** Admin-Konten sieht der Webservice nicht; Kauf mit so einer Adresse
+endet in „Klärung“ (Mail nennt die Ursache).
+
 Antworten an Stripe: 200 (erledigt oder „Klärung nötig“, dann Mail an `KURSSHOP_ADMIN_MAIL`), 503 bei vorübergehenden
 Fehlern (Moodle/Stripe nicht erreichbar, SMTP fehlt) → Stripe wiederholt bis zu 3 Tage. Nach einer Klärung:
 `web.sh kauf-nachholen EF-…`.
@@ -159,7 +165,7 @@ Stripe-Preise zu `kursshop.json` passen und ob die Kohorten-ID fehlt; ändert ni
 
 ### Testen (Testmodus, ohne echtes Geld)
 
-- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 30 Tests: Bestellseite,
+- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 33 Tests: Bestellseite,
   Signatur, Idempotenz, alle Ereignisarten, Erstattung mit/ohne Schalter, Abo-Ablauf, Kündigung, HTTP-Schicht,
   Abgleich `kurse/index.html` ↔ `kursshop.json`).
 - Mit Stripe-Testmodus: auf `/kurse/` kaufen, Testkarte `4242 4242 4242 4242`, beliebiges künftiges Datum,
