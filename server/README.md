@@ -165,7 +165,7 @@ Stripe-Preise zu `kursshop.json` passen und ob die Kohorten-ID fehlt; ändert ni
 
 ### Testen (Testmodus, ohne echtes Geld)
 
-- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 33 Tests: Bestellseite,
+- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 36 Tests: Bestellseite,
   Signatur, Idempotenz, alle Ereignisarten, Erstattung mit/ohne Schalter, Abo-Ablauf, Kündigung, HTTP-Schicht,
   Abgleich `kurse/index.html` ↔ `kursshop.json`).
 - Mit Stripe-Testmodus: auf `/kurse/` kaufen, Testkarte `4242 4242 4242 4242`, beliebiges künftiges Datum,
@@ -210,9 +210,8 @@ Stripe-Preise zu `kursshop.json` passen und ob die Kohorten-ID fehlt; ändert ni
   (`invoice_creation`). Abo-Rechnungen: Fußzeile im Dashboard (Aufgabe bohm, s. o.). Pflichtangaben einer Rechnung
   (Name/Anschrift, Steuernummer, fortlaufende Nummer) im Stripe-Konto hinterlegen, ungeprüft. Stripe-Gebühren und
   Buchhaltung: siehe `UEBERGABE-POSTFACH-BUCHHALTUNG.md`.
-- **Rechtstexte müssen angepasst werden (bohm):** Die AGB in `impressum.html` nennen noch Digistore24, „inklusive
-  Mehrwertsteuer“ und den Knopf „Jetzt kaufen“; die Widerrufsbelehrung spricht von „Download“. Datenschutzerklärung:
-  Abschnitte Stripe (Zahlung, Drittland USA), Moodle (Konto, Einschreibung) und Kursshop-Daten fehlen.
+- **Rechtstexte:** AGB, Widerrufsbelehrung und Datenschutz (Abschnitt 3 Stripe/Bestelldaten) am 01.12.2026 nach
+  Freigabe bohm ersetzt; Shop durchgehend „Sie“. `WIDERRUF_VERSION` 2026-12-01 (Häkchen 2 nennt AGB/Widerruf).
   Nebentätigkeit Teil B (Verkauf) muss genehmigt sein, bevor `KURSSHOP_AKTIV=1` im Live-Modus.
 
 ### Gespeicherte Daten

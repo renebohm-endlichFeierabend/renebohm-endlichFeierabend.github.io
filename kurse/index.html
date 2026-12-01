@@ -83,8 +83,8 @@
 <section class="page-hero">
   <div class="container">
     <div class="eyebrow on-dark">Online-Kurse im Moodle</div>
-    <h1>KI im Schulalltag, <em>in deinem Tempo</em></h1>
-    <p class="lead">Kurze Lerneinheiten, echte Beispiele aus dem Unterricht und eine Community von Lehrkräften. Starte kostenlos und buche weitere Kurse, wenn du mehr willst.</p>
+    <h1>KI im Schulalltag, <em>in Ihrem Tempo</em></h1>
+    <p class="lead">Kurze Lerneinheiten, echte Beispiele aus dem Unterricht und eine Community von Lehrkräften. Starten Sie kostenlos und buchen Sie weitere Kurse, wenn Sie mehr wollen.</p>
     <a href="#kurse" class="btn btn--primary btn--lg">Zu den Kursen <svg><use href="#i-arrow"/></svg></a>
   </div>
 </section>
@@ -107,11 +107,11 @@
     </div>
     <!-- Statischer Rückfall ohne JavaScript; mit JavaScript ersetzt durch /api/kauf/produkte -->
     <div class="grid grid-2" id="kaufbar">
-      <article class="card kurs"><span class="badge">Du sparst 24&nbsp;€</span>
+      <article class="card kurs"><span class="badge">Sie sparen 24&nbsp;€</span>
         <div class="tags"><span class="tag tag--gruen">Paket</span></div>
         <h3>Alle 4 Kurse im Paket</h3>
         <p>Moodle-Kurse mit KI bauen, Differenzieren, Elternbriefe sowie Klausuren und Erwartungshorizonte mit KI zusammen. Einmal zahlen, dauerhaft Zugang zu allen vier Kursen im Moodle.</p>
-        <p class="muted" style="font-size:14px;">Du hast schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.</p>
+        <p class="muted" style="font-size:14px;">Sie haben schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.</p>
         <ul class="ticks">
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Zugang sofort nach der Zahlung</li>
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
@@ -169,7 +169,7 @@
       <div class="num">✦</div>
       <div>
         <h4>Die Community im Moodle</h4>
-        <p>Nach dem Anmelden landest du auf der Startseite mit dem Community-Bereich: In „Fragen &amp; Antworten“ hilfst du dir gegenseitig mit anderen Lehrkräften, in „Zeig dein Ergebnis“ teilst du, was du ausprobiert hast. <a href="https://moodle.endlich-feierabend-ki.de/">Zum Moodle</a></p>
+        <p>Nach dem Anmelden landen Sie auf der Startseite mit dem Community-Bereich: In „Fragen &amp; Antworten“ helfen sich Lehrkräfte gegenseitig, in „Zeig dein Ergebnis“ teilen Sie, was Sie ausprobiert haben. <a href="https://moodle.endlich-feierabend-ki.de/">Zum Moodle</a></p>
       </div>
     </div>
   </div>
@@ -183,7 +183,7 @@
     </div>
     <div class="grid grid-3 schritte">
       <div class="card"><div class="num">1</div><h4>Bestellen</h4><p>Kurs auswählen, bestätigen und sicher bei unserem Zahlungsdienstleister Stripe bezahlen.</p></div>
-      <div class="card"><div class="num">2</div><h4>E-Mail lesen</h4><p>Du bekommst eine E-Mail mit deinen Zugangsdaten und dem Link zum Kurs.</p></div>
+      <div class="card"><div class="num">2</div><h4>E-Mail lesen</h4><p>Sie bekommen eine E-Mail mit Ihren Zugangsdaten und dem Link zum Kurs.</p></div>
       <div class="card"><div class="num">3</div><h4>Loslegen</h4><p>Im Moodle anmelden, eigenes Passwort wählen und direkt mit dem Kurs beginnen.</p></div>
     </div>
     <div class="kleingedruckt">
@@ -250,14 +250,14 @@
       const k=d.kaufbar||[];
       document.getElementById('kaufbar').innerHTML=k.length?k.map(p=>{
         const abo=p.art==='abo', paket=!!p.paket;
-        return `<article class="card kurs">${abo?'<span class="badge">Alle Kurse</span>':''}${paket&&p.ersparnis?`<span class="badge">Du sparst ${esc(p.ersparnis)}</span>`:''}
+        return `<article class="card kurs">${abo?'<span class="badge">Alle Kurse</span>':''}${paket&&p.ersparnis?`<span class="badge">Sie sparen ${esc(p.ersparnis)}</span>`:''}
           <div class="tags"><span class="tag ${abo?'tag--amber':paket?'tag--gruen':'tag--ink'}">${abo?'Abo':paket?'Paket':'Einzelkurs'}</span>${p.platzhalter?'<span class="tag tag--rot">Platzhalter</span>':''}</div>
           <h3>${esc(p.titel)}</h3><p>${esc(p.beschreibung)}</p>${p.hinweis?`<p class="muted" style="font-size:14px;">${esc(p.hinweis)}</p>`:''}
           <ul class="ticks"><li>${haken}Zugang sofort nach der Zahlung</li>
           <li>${haken}${abo?'Jederzeit zum Ende des Abrechnungszeitraums kündbar':'Dauerhaft, ohne Abo'}</li></ul>
           <div class="preis">${esc(p.preis).replace(' ','&nbsp;')}<small>${esc(p.preis_zusatz)}</small></div>
           <a href="${esc(p.link)}" class="btn btn--primary">${abo?'Abo abschließen':'Jetzt buchen'} ${pfeil}</a></article>`;
-      }).join(''):'<p class="muted">Gerade sind keine Kurse buchbar. Schau bald wieder vorbei.</p>';
+      }).join(''):'<p class="muted">Gerade sind keine Kurse buchbar. Schauen Sie bald wieder vorbei.</p>';
     }).catch(()=>{});
   })();
 </script>

@@ -59,7 +59,9 @@ PREIS_CACHE_S = 600
 
 # [U] Wortlaut der Zustimmung nach § 356 Abs. 5 BGB. Wird mit jeder Bestellung gespeichert und in der
 # Bestätigungsmail wiederholt (Bestätigung nach § 312f BGB). Bei Änderung Version erhöhen.
-WIDERRUF_VERSION = "2026-11-20"
+# 2026-12-01: Häkchen 2 nennt AGB und Widerrufsbelehrung (Freigabe bohm 01.12.); Wortlaut von Häkchen 1 unverändert.
+WIDERRUF_VERSION = "2026-12-01"
+WIDERRUF_VERSIONEN_GLEICHER_WORTLAUT = ("2026-11-20", "2026-12-01")
 WIDERRUF_TEXT = (
     "Ich stimme ausdrücklich zu, dass René Bohm (Endlich Feierabend) vor Ablauf der Widerrufsfrist mit der "
     "Ausführung des Vertrags beginnt, indem mein Zugang im Moodle freigeschaltet wird. Mir ist bekannt, dass ich "
@@ -67,12 +69,16 @@ WIDERRUF_TEXT = (
 )
 # [U] Zum Start nur Kundschaft in Deutschland (Kleinunternehmerregelung, kein OSS). Stripe Checkout kann das
 # Rechnungsland nicht beschränken, deshalb Pflicht-Häkchen hier und Prüfung des Landes im Webhook.
-WOHNSITZ_TEXT = "Ich habe meinen Wohnsitz in Deutschland und bestelle als Privatperson (Verbraucher/in)."
+WOHNSITZ_TEXT = ("Ich habe meinen Wohnsitz in Deutschland, bestelle als Verbraucher/in und habe die AGB und die "
+                 "Widerrufsbelehrung gelesen.")
+WOHNSITZ_HTML = ("Ich habe meinen Wohnsitz in Deutschland, bestelle als Verbraucher/in und habe die "
+                 '<a href="/impressum.html#agb" target="_blank">AGB</a> und die '
+                 '<a href="/impressum.html#widerruf" target="_blank">Widerrufsbelehrung</a> gelesen.')
 # [U] Hinweis auf Belegen (Kleinunternehmer). Für Abo-Rechnungen im Stripe-Dashboard als Fußzeile hinterlegen.
 BELEG_FUSSZEILE = "Nach § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet."
 # [U] Hinweis neben dem Bezahlknopf bei Stripe (dort heißt der Knopf „Bezahlen“ bzw. „Abonnieren“).
 STRIPE_KNOPF_HINWEIS = (
-    "Mit Klick auf „Bezahlen“ bzw. „Abonnieren“ bestellst du zahlungspflichtig. Es gelten die AGB von "
+    "Mit Klick auf „Bezahlen“ bzw. „Abonnieren“ bestellen Sie zahlungspflichtig. Es gelten die AGB von "
     "Endlich Feierabend. Nach § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet."
 )
 
@@ -401,59 +407,61 @@ def kundenmail(b: sqlite3.Row, p: dict, username: str, passwort: str | None, kon
     site = w.cfg("SITE_URL").rstrip("/")
     if p["art"] == "einzelkurs" and p.get("enthaelt"):
         alle = konfig()["produkte"]
-        was = f"Dein Paket „{p['titel']}“ ist freigeschaltet."
-        direkt = "Deine Kurse:\n" + "".join(f"  {alle[k]['titel']}: {m}/course/view.php?id={alle[k]['moodle_kurs_id']}\n"
+        was = f"Ihr Paket „{p['titel']}“ ist freigeschaltet."
+        direkt = "Ihre Kurse:\n" + "".join(f"  {alle[k]['titel']}: {m}/course/view.php?id={alle[k]['moodle_kurs_id']}\n"
                                             for k in p["enthaelt"])
     elif p["art"] == "einzelkurs":
-        was = f"Dein Kurs „{p['titel']}“ ist freigeschaltet."
+        was = f"Ihr Kurs „{p['titel']}“ ist freigeschaltet."
         direkt = f"Direkt zum Kurs: {m}/course/view.php?id={p['moodle_kurs_id']}\n"
     else:
-        was = "Dein Abo ist aktiv: Du hast Zugang zu allen Bezahlkursen, solange das Abo läuft."
-        direkt = f"Deine Kurse: {m}/my/courses.php\n"
+        was = "Ihr Abo ist aktiv: Sie haben Zugang zu allen Bezahlkursen, solange das Abo läuft."
+        direkt = f"Ihre Kurse: {m}/my/courses.php\n"
     if konto_neu and passwort:
-        zugang = (f"Für dich wurde ein Konto im Moodle angelegt:\n"
+        zugang = (f"Für Sie wurde ein Konto im Moodle angelegt:\n"
                   f"  Anmeldung:     {m}/login/index.php\n"
                   f"  Benutzername:  {username}\n"
                   f"  Startpasswort: {passwort}\n\n"
-                  f"Beim ersten Anmelden wählst du ein eigenes Passwort. Bitte bewahre diese Mail nicht dauerhaft "
+                  f"Beim ersten Anmelden wählen Sie ein eigenes Passwort. Bitte bewahren Sie diese Mail nicht dauerhaft "
                   f"mit dem Startpasswort auf.\n")
     elif konto_neu:
-        zugang = (f"Für dich wurde ein Konto im Moodle angelegt (Benutzername: {username}).\n"
-                  f"Deine Zugangsdaten kommen per Mail von Moodle (Absender: Moodle von Endlich Feierabend). "
-                  f"Schau auch im Spam-Ordner nach; falls nichts ankommt, antworte einfach auf diese Mail.\n"
+        zugang = (f"Für Sie wurde ein Konto im Moodle angelegt (Benutzername: {username}).\n"
+                  f"Ihre Zugangsdaten kommen in einer eigenen Mail von Moodle (Betreff „Neuer Nutzerzugang“). "
+                  f"Bitte schauen Sie auch im Spam-Ordner nach; falls nichts ankommt, antworten Sie einfach auf "
+                  f"diese Mail.\n"
                   f"  Anmeldung: {m}/login/index.php\n")
     else:
-        zugang = (f"Du hast schon ein Konto im Moodle (Benutzername: {username}). Melde dich wie gewohnt an:\n"
+        zugang = (f"Sie haben schon ein Konto im Moodle (Benutzername: {username}). Melden Sie sich wie gewohnt an:\n"
                   f"  {m}/login/index.php\n"
                   + (f"Passwort vergessen? Neues Passwort anfordern: {m}/login/forgot_password.php\n"
                      if schalter("MOODLE_CREATEPASSWORD") else
-                     "Passwort vergessen? Antworte einfach auf diese Mail, dann helfe ich dir weiter.\n"))
+                     "Passwort vergessen? Antworten Sie einfach auf diese Mail, dann helfe ich Ihnen weiter.\n"))
     abo = ""
     if p["art"] == "abo":
-        abo = (f"\nDein Abo verlängert sich jeden {p['intervall']} automatisch und ist jederzeit zum Ende des "
+        abo = (f"\nIhr Abo verlängert sich jeden {p['intervall']} automatisch und ist jederzeit zum Ende des "
                f"laufenden Abrechnungszeitraums kündbar: {site}/vertraege-kuendigen.html\n")
         if os.environ.get("STRIPE_PORTAL_LOGIN_URL"):
             abo += f"Zahlungsdaten ändern und Rechnungen ansehen: {os.environ['STRIPE_PORTAL_LOGIN_URL']}\n"
-    text = f"""Hallo,
+    text = f"""Guten Tag,
 
-danke für deine Bestellung! {was}
+vielen Dank für Ihre Bestellung! {was}
 
 {zugang}{direkt}
-Nach dem Anmelden landest du auf der Startseite mit dem Community-Bereich: In „Fragen & Antworten“ kannst du
-fragen, in „Zeig dein Ergebnis“ zeigen, was du ausprobiert hast: {m}/
+Nach dem Anmelden landen Sie auf der Startseite mit dem Community-Bereich: In „Fragen & Antworten“ können Sie
+fragen, in „Zeig dein Ergebnis“ zeigen, was Sie ausprobiert haben: {m}/
 {abo}
-Deine Bestellung
+Ihre Bestellung
   Bestellnummer: {b['bestellnr']}
   Produkt:       {p['titel']}
   Preis:         {preis_text(p)} ({BELEG_FUSSZEILE})
   Bestellt am:   {ortszeit(b['bezahlt_am'] or b['angelegt_am'])}
-  Den Zahlungsbeleg schickt dir Stripe in einer eigenen E-Mail.
+  Den Zahlungsbeleg schickt Ihnen Stripe in einer eigenen E-Mail.
   Es gelten die AGB: {site}/impressum.html#agb
+  Widerrufsbelehrung: {site}/impressum.html#widerruf
 
-Bestätigung deiner Zustimmung (§ 356 Abs. 5 BGB)
-Am {ortszeit(b['widerruf_zustimmung_am'])} hast du vor der Bestellung erklärt:
+Bestätigung Ihrer Zustimmung (§ 356 Abs. 5 BGB)
+Am {ortszeit(b['widerruf_zustimmung_am'])} haben Sie vor der Bestellung erklärt:
 „{b['widerruf_text']}“
-Mit der Freischaltung deines Zugangs ist dein Widerrufsrecht deshalb erloschen.
+Mit der Freischaltung Ihres Zugangs ist Ihr Widerrufsrecht deshalb erloschen.
 {gruss()}"""
     w.mail_senden(b["email"], f"Freigeschaltet: {p['titel']} (Bestellung {b['bestellnr']})", text)
 
@@ -611,7 +619,7 @@ def checkout_fertig(con: sqlite3.Connection, s: dict) -> str:
             "INSERT INTO kauf_bestellungen (bestellnr, produkt, art, status, angelegt_am, widerruf_zustimmung_am, "
             "widerruf_version, widerruf_text, wohnsitz_de_bestaetigt, aktualisiert_am) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (nr, meta["produkt"], p["art"], "offen", zustimmung, zustimmung, meta.get("widerruf_version", "?"),
-             WIDERRUF_TEXT if meta.get("widerruf_version") == WIDERRUF_VERSION else "(Wortlaut siehe Version)",
+             WIDERRUF_TEXT if meta.get("widerruf_version") in WIDERRUF_VERSIONEN_GLEICHER_WORTLAUT else "(Wortlaut siehe Version)",
              1, w.jetzt()))
         b = bestellung(con, "bestellnr", nr)
     if b["status"] not in ("offen", "zahlung_ausstehend"):
@@ -904,7 +912,7 @@ def bestellseite(key: str, p: dict, fehler: str = "", status: int = 200):
         alle = konfig()["produkte"]
         paket = ("<ul>" + "".join(f"<li>{e(alle[k]['titel'])} ({e(euro(alle[k]['preis_cent']))} einzeln)</li>"
                                   for k in p["enthaelt"]) + "</ul>"
-                 + f"<p><strong>Du sparst {e(euro(ersparnis_cent(p)))}.</strong> {e(p.get('paket_hinweis', ''))}</p>")
+                 + f"<p><strong>Sie sparen {e(euro(ersparnis_cent(p)))}.</strong> {e(p.get('paket_hinweis', ''))}</p>")
     laufzeit = (f"Das Abo verlängert sich jeden {e(p['intervall'])} automatisch und ist jederzeit zum Ende des "
                 f"laufenden Abrechnungszeitraums kündbar.") if abo else ("Einmalige Zahlung, dauerhafter Zugang zu allen Kursen des Pakets." if p.get("enthaelt") else "Einmalige Zahlung, dauerhafter Zugang zum Kurs.")
     inhalt = f"""<style>.kauf{{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
@@ -924,11 +932,11 @@ border-radius:var(--r)}}.klein{{font-size:14px;color:var(--text-soft);margin-top
 <label class="kauf-check"><input type="checkbox" name="widerruf" value="ja" required>
 <span>{e(WIDERRUF_TEXT)}</span></label>
 <label class="kauf-check"><input type="checkbox" name="wohnsitz" value="ja" required>
-<span>{e(WOHNSITZ_TEXT)}</span></label>
+<span>{WOHNSITZ_HTML}</span></label>
 <p class="klein">Es gelten die <a href="/impressum.html#agb">AGB</a>. Hinweise zum
 <a href="/impressum.html#widerruf">Widerrufsrecht</a> und zum <a href="/impressum.html#datenschutz">Datenschutz</a>.
-Im nächsten Schritt gibst du bei unserem Zahlungsdienstleister Stripe deine E-Mail-Adresse und Zahlungsdaten ein.
-Mit dieser E-Mail-Adresse wird dein Zugang im Moodle angelegt.</p>
+Im nächsten Schritt geben Sie bei unserem Zahlungsdienstleister Stripe Ihre E-Mail-Adresse und Zahlungsdaten ein.
+Mit dieser E-Mail-Adresse wird Ihr Zugang im Moodle angelegt.</p>
 <p style="margin-top:22px"><button type="submit" class="btn btn--primary btn--lg">Zahlungspflichtig bestellen</button></p>
 </form>
 <p class="klein"><a href="/kurse/">Zurück zur Kursübersicht</a></p>"""
@@ -942,7 +950,7 @@ def einbinden(app: FastAPI) -> None:
 
     def nicht_offen():
         return w.seite("Buchung noch nicht geöffnet", "<p>Die Buchung über die Website ist noch nicht geöffnet. "
-                       "Bitte schau bald wieder vorbei.</p><p><a href=\"/kurse/\">Zur Kursübersicht</a></p>", 503)
+                       "Bitte schauen Sie bald wieder vorbei.</p><p><a href=\"/kurse/\">Zur Kursübersicht</a></p>", 503)
 
     @app.get("/api/kauf/produkte")
     def produktliste():
@@ -982,9 +990,9 @@ def einbinden(app: FastAPI) -> None:
         if not shop_bereit():
             return nicht_offen()
         if widerruf != "ja" or wohnsitz != "ja":
-            return bestellseite(produkt, p, "Bitte bestätige beide Punkte, um fortzufahren.", 400)
+            return bestellseite(produkt, p, "Bitte bestätigen Sie beide Punkte, um fortzufahren.", 400)
         if not begrenzer_kauf.ip(request.client.host if request.client else "?"):
-            return w.seite("Zu viele Versuche", "<p>Bitte versuche es in einer Viertelstunde noch einmal.</p>", 429)
+            return w.seite("Zu viele Versuche", "<p>Bitte versuchen Sie es in einer Viertelstunde noch einmal.</p>", 429)
         pid = preis_id(p)
         try:
             if not pid or not preis_passt(p, stripe_preis(pid)):
@@ -1002,7 +1010,7 @@ def einbinden(app: FastAPI) -> None:
                 bestellung_setzen(con, nr, stripe_session=sitzung["id"])
         except (VoruebergehenderFehler, Klaerung) as e:
             log.error("Checkout für %s nicht möglich: %s", produkt, e)
-            return w.seite("Gerade nicht möglich", "<p>Die Zahlungsseite ist gerade nicht erreichbar. Bitte versuche "
+            return w.seite("Gerade nicht möglich", "<p>Die Zahlungsseite ist gerade nicht erreichbar. Bitte versuchen Sie "
                            "es später noch einmal.</p>", 502)
         log.info("Bestellung %s offen (%s), weiter zu Stripe", nr, produkt)
         return RedirectResponse(sitzung["url"], status_code=303)
@@ -1030,16 +1038,16 @@ def einbinden(app: FastAPI) -> None:
                   bestellnr: str = Form(""), art: str = Form(""), grund: str = Form(""),
                   zeitpunkt: str = Form(""), datum: str = Form(""), website: str = Form("")):
         if website:
-            return w.seite("Danke", "<p>Deine Eingabe ist eingegangen.</p>")
+            return w.seite("Danke", "<p>Ihre Eingabe ist eingegangen.</p>")
         name, email, bestellnr, grund = name.strip()[:200], email.strip().lower(), bestellnr.strip()[:40], grund.strip()[:2000]
         datum_ok = zeitpunkt != "datum" or _datum_gueltig(datum)
         if (not name or len(email) > 254 or not w.EMAIL_RE.match(email) or art not in KUENDIGUNG_ARTEN
                 or zeitpunkt not in KUENDIGUNG_ZEITPUNKTE or not datum_ok or vertrag not in vertragsauswahl()):
-            return w.seite("Bitte prüfen", "<p>Bitte gib deinen Namen, eine gültige E-Mail-Adresse, den Vertrag, die "
+            return w.seite("Bitte prüfen", "<p>Bitte geben Sie Ihren Namen, eine gültige E-Mail-Adresse, den Vertrag, die "
                            "Art der Kündigung und den Zeitpunkt an (bei „zu einem Datum“ ein gültiges Datum).</p>"
                            "<p><a href=\"javascript:history.back()\">Zurück</a></p>", 400)
         if not begrenzer_kuendigen.ip(request.client.host if request.client else "?"):
-            return w.seite("Zu viele Versuche", "<p>Bitte versuche es in einer Viertelstunde noch einmal oder schreib "
+            return w.seite("Zu viele Versuche", "<p>Bitte versuchen Sie es in einer Viertelstunde noch einmal oder schreiben Sie "
                            "uns eine E-Mail.</p>", 429)
         return kuendigung_bearbeiten(name, email, vertrag, bestellnr, art, grund, zeitpunkt,
                                      datum if zeitpunkt == "datum" else "")
@@ -1088,10 +1096,10 @@ def kuendigung_bearbeiten(name, email, vertrag, bestellnr, art, grund, zeitpunkt
         if not abos:
             manuell = True
             ergebnisse.append("Unter dieser E-Mail-Adresse haben wir keinen laufenden Vertrag gefunden. Wir prüfen "
-                              "deine Kündigung von Hand und bestätigen dir das Vertragsende gesondert.")
+                              "Ihre Kündigung von Hand und bestätigen Ihnen das Vertragsende gesondert.")
         elif art != "ordentlich" or zeitpunkt != "naechstmoeglich":
             manuell = True
-            ergebnisse.append("Wir prüfen deine Kündigung von Hand und bestätigen dir das Vertragsende gesondert.")
+            ergebnisse.append("Wir prüfen Ihre Kündigung von Hand und bestätigen Ihnen das Vertragsende gesondert.")
         else:
             for b in abos:
                 try:
@@ -1099,25 +1107,25 @@ def kuendigung_bearbeiten(name, email, vertrag, bestellnr, art, grund, zeitpunkt
                                          {"cancel_at_period_end": True}, idempotenz=f"kuendigung-{kid}-{b['id']}")
                     ende = periodenende(sub)
                     bestellung_setzen(con, b["bestellnr"], status="gekuendigt", kuendigung_zum=ende)
-                    ergebnisse.append(f"Dein Abo (Bestellung {b['bestellnr']}) endet zum {ortsdatum(ende) or 'Ende des Abrechnungszeitraums'}. "
-                                      f"Bis dahin bleibt dein Zugang bestehen.")
+                    ergebnisse.append(f"Ihr Abo (Bestellung {b['bestellnr']}) endet zum {ortsdatum(ende) or 'Ende des Abrechnungszeitraums'}. "
+                                      f"Bis dahin bleibt Ihr Zugang bestehen.")
                 except (VoruebergehenderFehler, Klaerung) as e:
                     log.error("Kündigung %s: Stripe fehlgeschlagen: %s", kid, e)
                     manuell = True
-                    ergebnisse.append(f"Deine Kündigung für Bestellung {b['bestellnr']} ist eingegangen; das genaue "
-                                      f"Vertragsende bestätigen wir dir gesondert.")
+                    ergebnisse.append(f"Ihre Kündigung für Bestellung {b['bestellnr']} ist eingegangen; das genaue "
+                                      f"Vertragsende bestätigen wir Ihnen gesondert.")
         ergebnis_text = " ".join(ergebnisse)
         con.execute("UPDATE kauf_kuendigungen SET ergebnis = ? WHERE id = ?", (ergebnis_text, kid))
 
-        text = ("Hallo,\n\nhiermit bestätigen wir den Eingang deiner Kündigung.\n\nDeine Kündigungserklärung\n"
+        text = ("Guten Tag,\n\nhiermit bestätigen wir den Eingang Ihrer Kündigung.\n\nIhre Kündigungserklärung\n"
                 + "".join(f"  {k}: {v}\n" for k, v in erklaerung)
                 + f"\n{ergebnis_text}\n\nAbgegeben über die Schaltfläche „Jetzt kündigen“ auf "
                   f"{w.cfg('SITE_URL').rstrip('/')}/vertraege-kuendigen.html.\n"
-                  "Falls du das nicht warst, antworte bitte auf diese Mail.\n" + gruss())
+                  "Falls Sie das nicht waren, antworten Sie bitte auf diese Mail.\n" + gruss())
         gesendet = False
         if w.smtp_eingerichtet():
             try:
-                w.mail_senden(email, "Eingangsbestätigung deiner Kündigung", text)
+                w.mail_senden(email, "Eingangsbestätigung Ihrer Kündigung", text)
                 gesendet = True
             except Exception:
                 log.exception("Kündigungsbestätigung %s nicht verschickt", kid)
@@ -1129,16 +1137,16 @@ def kuendigung_bearbeiten(name, email, vertrag, bestellnr, art, grund, zeitpunkt
 
     e = html.escape
     zeilen = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in erklaerung)
-    mailhinweis = ("Eine Bestätigung haben wir dir soeben an " + e(email) + " geschickt." if gesendet else
-                   "Die Bestätigungsmail konnte gerade nicht verschickt werden; wir holen das nach. Bitte speichere "
+    mailhinweis = ("Eine Bestätigung haben wir Ihnen soeben an " + e(email) + " geschickt." if gesendet else
+                   "Die Bestätigungsmail konnte gerade nicht verschickt werden; wir holen das nach. Bitte speichern Sie "
                    "diese Seite.")
     return w.seite("Kündigung eingegangen", f"""<style>.erkl{{width:100%;border-collapse:collapse;margin:18px 0;
 font-size:15.5px}}.erkl th,.erkl td{{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid
 var(--line)}}.erkl th{{width:38%;color:var(--text-soft);font-weight:600}}</style>
-<p>Deine Kündigung ist bei uns eingegangen. {e(ergebnis_text)}</p>
+<p>Ihre Kündigung ist bei uns eingegangen. {e(ergebnis_text)}</p>
 <table class="erkl">{zeilen}</table>
 <p>{mailhinweis}</p>
-<p>Du kannst diese Seite mit Datum und Uhrzeit speichern oder drucken:
+<p>Sie können diese Seite mit Datum und Uhrzeit speichern oder drucken:
 <button type="button" class="btn btn--ghost" onclick="window.print()">Seite drucken</button></p>""")
 
 

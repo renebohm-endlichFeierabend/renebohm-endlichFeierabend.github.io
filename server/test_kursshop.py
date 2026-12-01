@@ -271,7 +271,7 @@ def test_einzelkurs_vorhandenes_konto(shop):
     assert shop.moodle.enrol == {(5, 31)}
     text = shop.kunde()[0][2]
     assert "schon ein Konto" in text and "erika" in text and "Startpasswort" not in text
-    assert "Antworte einfach" in text and "forgot_password" not in text
+    assert "Antworten Sie einfach" in text and "forgot_password" not in text
 
 
 def test_vorhandenes_konto_passwort_vergessen_ueber_moodle(shop, monkeypatch):
@@ -519,7 +519,7 @@ def test_createpassword_mailtext(shop, monkeypatch):
     monkeypatch.setenv("MOODLE_CREATEPASSWORD", "1")
     nr, daten = bestellen(shop)
     senden(shop, checkout_event(nr, daten))
-    assert "Deine Zugangsdaten kommen per Mail von Moodle" in shop.kunde()[0][2]
+    assert "Ihre Zugangsdaten kommen in einer eigenen Mail von Moodle" in shop.kunde()[0][2]
 
 
 def test_aufbewahrung(shop, monkeypatch):
@@ -626,7 +626,7 @@ def test_paket_einschreiben_erstatten_und_liste(shop, monkeypatch):
     assert d["kaufbar"][0]["produkt"] == "paket-alle-4" and d["kaufbar"][0]["ersparnis"] == "24 €"
     assert "Anrechnung" in d["kaufbar"][0]["hinweis"]
     seite = shop.c.get("/api/kauf/bestellen?produkt=paket-alle-4").text
-    assert "Du sparst 24,00 €" in seite and "Klausuren" in seite and "Elternbriefe" in seite and "allen Kursen des Pakets" in seite
+    assert "Sie sparen 24,00 €" in seite and "Klausuren" in seite and "Elternbriefe" in seite and "allen Kursen des Pakets" in seite
 
 
 def test_altes_paket_verborgen_aber_aktiv(shop):
@@ -691,3 +691,31 @@ def test_admin_adresse_klaerung_nennt_ursache(shop, monkeypatch):
     assert senden(shop, checkout_event(nr, daten)).status_code == 200
     assert any("Admin-Konto" in m[2] for m in shop.admin())
     assert zeilen(shop, "SELECT status FROM kauf_bestellungen")[0][0] == "klaerung"
+
+
+# --------------------------------------------------------------------------- AGB, Widerruf, Sie (Freigabe bohm 01.12.2026)
+
+def test_bestellseite_haekchen_agb_und_sie(shop):
+    seite = shop.c.get("/api/kauf/bestellen?produkt=moodle-kurse-mit-ki").text
+    assert 'href="/impressum.html#agb"' in seite and 'href="/impressum.html#widerruf"' in seite
+    assert "habe die" in seite and "Verbraucher/in" in seite
+    assert "geben Sie bei unserem Zahlungsdienstleister" in seite
+    assert " du " not in seite and "deine " not in seite.lower().replace("zeig dein ergebnis", "")
+    assert shop.k.WIDERRUF_VERSION == "2026-12-01"
+
+
+def test_mail_sie_und_widerruf_link(shop):
+    nr, daten = bestellen(shop)
+    senden(shop, checkout_event(nr, daten))
+    text = shop.kunde()[0][2]
+    assert "impressum.html#widerruf" in text and "impressum.html#agb" in text
+    assert "Ihre Bestellung" in text and " du " not in text and "deine " not in text.lower().replace("zeig dein ergebnis", "")
+
+
+def test_rechtstexte_neu():
+    wurzel = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(wurzel, "impressum.html"), encoding="utf-8") as f:
+        seite = f.read()
+    assert "Digistore" not in seite and "inkl. MwSt" not in seite and "Mehrwertsteuer" not in seite
+    assert "§ 19 Abs. 1 UStG" in seite and "Stripe Payments Europe" in seite and 'id="kursshop"' in seite
+    assert "mindestens jedoch für drei Jahre" in seite and "Muster-Widerrufsformular" in seite

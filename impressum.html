@@ -32,6 +32,9 @@
   .legal-section h4{font-size:16px;color:var(--ink);margin:20px 0 8px;}
   .legal-section p{font-size:15.5px;color:var(--text-soft);margin-bottom:12px;line-height:1.7;}
   .legal-section ul{margin:0 0 14px 0;padding-left:22px;color:var(--text-soft);font-size:15.5px;line-height:1.8;}
+  .legal-section ol{margin:0 0 14px 0;padding-left:26px;list-style:decimal;color:var(--text-soft);font-size:15.5px;line-height:1.7;}
+  .legal-section ol li,.legal-section ul li{margin-bottom:6px;}
+  .legal-section ul{list-style:disc;}
   .legal-section a{color:var(--gruen);text-decoration:underline;text-underline-offset:2px;}
   .legal-section strong{color:var(--ink);font-weight:600;}
   .contact-box{background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--ink);
@@ -131,10 +134,14 @@
           <p>Beim Aufruf der Seiten verarbeitet der Server technisch notwendig Ihre IP-Adresse, um die Seite auszuliefern. Wir speichern keine Zugriffsprotokolle mit IP-Adressen und setzen keine Cookies und keine Analysewerkzeuge ein.</p>
           <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und funktionsfähigen Website).</p>
           <p>Weitere Informationen: <a href="https://www.hetzner.com/de/legal/privacy-policy/" target="_blank">Datenschutzerklärung von Hetzner</a></p>
-          <h3>3. Digistore24 (Zahlungsabwicklung)</h3>
-          <p>Für die Abwicklung von Zahlungen nutzen wir Digistore24. Beim Kaufvorgang werden Ihre Daten an Digistore24 übermittelt und dort verarbeitet.</p>
-          <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragsabwicklung).</p>
-          <p>Weitere Informationen: <a href="https://www.digistore24.com/page/privacy" target="_blank">Digistore24 Datenschutz</a></p>
+          <!-- Stand 01.12.2026 (Kursshop, Freigabe bohm): Fakten aus server/kursshop.py; keine Rechtsberatung -->
+          <h3 id="kursshop">3. Kauf von Kursen und Zahlungsabwicklung (Stripe)</h3>
+          <p><strong>Zahlung:</strong> Kurse, Pakete und Abonnements bezahlen Sie über den Zahlungsdienst Stripe (Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland). Auf der Zahlungsseite von Stripe geben Sie E-Mail-Adresse, Name, Rechnungsadresse und Zahlungsdaten ein. Diese Daten verarbeitet Stripe; Ihre Karten- oder Kontodaten erhalten wir nicht. Stripe verschickt auch den Zahlungsbeleg. Stripe kann Daten an die Stripe, Inc. in den USA übermitteln; Grundlage dafür sind die Zertifizierung nach dem EU-US Data Privacy Framework bzw. Standardvertragsklauseln. Weitere Informationen: <a href="https://stripe.com/de/privacy" target="_blank">Datenschutzerklärung von Stripe</a>.</p>
+          <p><strong>Bestelldaten bei uns:</strong> Auf unserem Server (Hetzner, siehe Hosting) speichern wir zu jeder Bestellung Bestellnummer, Produkt, Status, Zeitpunkt und Wortlaut Ihrer Zustimmung auf der Bestellseite sowie nach der Zahlung Ihre E-Mail-Adresse, das Rechnungsland, den Betrag, die Kennungen des Vorgangs bei Stripe und Ihr Moodle-Benutzerkonto. Ihren Namen, Ihre Anschrift und Zahlungsdaten speichern wir dort nicht. Bestellungen, die nie bezahlt wurden, löschen wir nach 7 Tagen.</p>
+          <p><strong>Moodle-Konto:</strong> Nach der Zahlung suchen wir mit Ihrer E-Mail-Adresse Ihr Konto im Moodle oder legen eines an (Benutzername, E-Mail-Adresse und der Name aus der Zahlung) und schreiben Sie in den gekauften Kurs ein. Die Zugangsdaten schickt Moodle per E-Mail, die Bestätigung der Bestellung schicken wir; beides über unser E-Mail-Postfach bei der STRATO AG. Mehr zum Moodle-Konto unter <a href="#moodle">Community und Kurse</a>.</p>
+          <p><strong>Kündigung:</strong> Wenn Sie über „Verträge hier kündigen“ kündigen, speichern wir Ihre Angaben aus dem Formular als Nachweis der Kündigung.</p>
+          <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertrag und Vertragsanbahnung) und Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Aufbewahrungspflichten).</p>
+          <p><strong>Speicherdauer:</strong> Bestellungen und Zahlungen bewahren wir 8 Jahre nach Abschluss auf (Buchungsbelege), Kündigungen und übrige Angaben 3 Jahre. Danach werden sie automatisch gelöscht.</p>
           <h3>4. Kontaktformular / E-Mail</h3>
           <p>Wenn Sie uns per E-Mail kontaktieren, werden Ihre Angaben inklusive der von Ihnen angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den Fall von Anschlussfragen bei uns gespeichert.</p>
           <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bearbeitung Ihrer Anfrage).</p>
@@ -151,7 +158,7 @@
           <p><strong>Beiträge und Sichtbarkeit:</strong> Was Sie in Foren schreiben oder hochladen, ist für alle angemeldeten Mitglieder sichtbar, zusammen mit Ihrem Namen und, falls hochgeladen, Ihrem Profilbild. Ihr Profil sehen nur angemeldete Mitglieder. Ihre E-Mail-Adresse ist für andere Mitglieder standardmäßig verborgen; Sie können das in Ihrem Profil ändern. Bitte veröffentlichen Sie keine personenbezogenen Daten Dritter, insbesondere keine Daten von Schülerinnen und Schülern.</p>
           <p><strong>Technische Daten und Protokolle:</strong> Moodle protokolliert Aktivitäten auf der Plattform (z. B. Anmeldungen, aufgerufene Kurse und Aktivitäten, Bearbeitungsstände) zusammen mit Zeitpunkt und IP-Adresse. Diese Protokolle dienen dem sicheren Betrieb und der Fehlersuche und werden nach 180 Tagen automatisch gelöscht. Ihren Lernfortschritt in Kursen (abgeschlossene Aktivitäten, Testversuche, Abgaben) speichert Moodle davon getrennt, solange Ihr Konto besteht.</p>
           <p><strong>Cookies:</strong> Moodle setzt ein technisch notwendiges Sitzungs-Cookie („MoodleSession“), damit Sie angemeldet bleiben. Es wird beim Schließen des Browsers bzw. beim Abmelden ungültig und nur über eine verschlüsselte Verbindung übertragen. Nur wenn Sie bei der Anmeldung „Anmeldename merken“ anhaken, speichert ein weiteres Cookie Ihren Anmeldenamen. Wir setzen auf der Plattform keine Analyse- oder Werbe-Cookies ein.</p>
-          <p><strong>Kauf von Kursen:</strong> Bezahlkurse buchen Sie auf dieser Website; die Einschreibung im Moodle erfolgt danach automatisch. Die Angaben zur Zahlungsabwicklung ergänzen wir hier, sobald der Kursverkauf startet.</p>
+          <p><strong>Kauf von Kursen:</strong> Bezahlkurse buchen Sie auf dieser Website; die Einschreibung im Moodle erfolgt danach automatisch. Einzelheiten zu Zahlung und Bestelldaten stehen unter <a href="#kursshop">Kauf von Kursen und Zahlungsabwicklung</a>.</p>
           <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Nutzungsvertrag über Konto, Community und Kurse) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb, z. B. Protokolle).</p>
           <p><strong>Speicherdauer und Löschung:</strong> Ihre Kontodaten speichern wir, solange Ihr Konto besteht. Auf Ihre Nachricht an die unten genannte Adresse löschen wir Ihr Konto und Ihre Beiträge. Gesetzliche Aufbewahrungspflichten (z. B. für Rechnungen bei Bezahlkursen) bleiben unberührt.</p>
           <h3>7. Ihre Rechte</h3>
@@ -171,55 +178,96 @@
         <!-- AGB -->
         <section class="legal-section" id="agb">
           <h2>Allgemeine Geschäftsbedingungen (AGB)</h2>
-          <h3>§ 1 Geltungsbereich</h3>
-          <p>Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für alle Verträge über digitale Produkte und Dienstleistungen, die über diese Website abgeschlossen werden.</p>
-          <p>Vertragspartner ist René Bohm, Hagedorn 8, 41334 Nettetal.</p>
-          <h3>§ 2 Vertragsschluss</h3>
-          <p>Die Darstellung der Produkte im Online-Shop stellt kein rechtlich bindendes Angebot dar. Durch Anklicken des Buttons "Jetzt kaufen" geben Sie eine verbindliche Bestellung ab. Der Vertrag kommt zustande, wenn Sie nach erfolgter Zahlung eine Auftragsbestätigung per E-Mail erhalten.</p>
-          <h3>§ 3 Preise und Zahlung</h3>
-          <p>Alle Preise verstehen sich inklusive der gesetzlichen Mehrwertsteuer.</p>
-          <p>Die Zahlung erfolgt über Digistore24. Es stehen verschiedene Zahlungsmethoden zur Verfügung (PayPal, Kreditkarte, Überweisung, etc.).</p>
-          <h3>§ 4 Lieferung digitaler Produkte</h3>
-          <p>Bei digitalen Produkten (PDF, Video-Kurse) erhalten Sie unmittelbar nach Zahlungseingang einen Download-Link per E-Mail. Der Zugang ist zeitlich unbegrenzt.</p>
-          <h3>§ 5 Gewährleistung</h3>
-          <p>Es gelten die gesetzlichen Gewährleistungsrechte.</p>
-          <h3>§ 6 Haftung</h3>
-          <p>Für leicht fahrlässige Pflichtverletzungen haften wir nur bei Verletzung wesentlicher Vertragspflichten. Die Haftung ist auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Diese Haftungsbeschränkung gilt nicht bei Verletzung von Leben, Körper und Gesundheit.</p>
-          <h3>§ 7 Streitbeilegung</h3>
-          <p>Die EU-Kommission stellt eine Plattform für die außergerichtliche Online-Streitbeilegung (OS-Plattform) bereit, aufrufbar unter <a href="https://ec.europa.eu/odr" target="_blank">https://ec.europa.eu/odr</a>.</p>
-          <h3>§ 8 Schlussbestimmungen</h3>
-          <p>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts.</p>
-          <p>Sollten einzelne Bestimmungen dieser AGB unwirksam sein, berührt dies die Wirksamkeit der übrigen Bestimmungen nicht.</p>
+          <p><em>Stand: Dezember 2026</em></p>
+          <h3>§ 1 Geltungsbereich und Anbieter</h3>
+          <ol>
+            <li>Diese AGB gelten für alle Verträge über Online-Kurse, Kurspakete und Abonnements, die über endlich-feierabend-ki.de geschlossen werden.</li>
+            <li>Anbieter und Vertragspartner ist René Bohm, „Endlich Feierabend“, Hagedorn 8, 41334 Nettetal, E-Mail: <a href="mailto:rene.bohm92@gmail.com">rene.bohm92@gmail.com</a>.</li>
+            <li>Das Angebot richtet sich ausschließlich an Verbraucherinnen und Verbraucher (§ 13 BGB) mit Wohnsitz in Deutschland.</li>
+          </ol>
+          <h3>§ 2 Leistungen</h3>
+          <ol>
+            <li>Ein Online-Kurs ist ein Selbstlernkurs auf der Lernplattform Moodle unter moodle.endlich-feierabend-ki.de. Er enthält Texte, Übungen, Tests, Vorlagen und Downloads, wie in der Kursbeschreibung angegeben.</li>
+            <li>Ein Paket umfasst die dort genannten Einzelkurse.</li>
+            <li>Ein Abonnement („Alle Kurse“) gewährt für seine Laufzeit Zugang zu allen Kursen im Bereich „Kurse (Buchung)“, auch zu Kursen, die während der Laufzeit hinzukommen.</li>
+            <li>Persönliche Betreuung, Korrektur eigener Arbeiten oder eine bestimmte Antwortzeit im Community-Bereich sind nicht geschuldet, sofern nicht ausdrücklich vereinbart.</li>
+            <li>Die Kurse beschreiben den Umgang mit KI-Diensten Dritter (z. B. ChatGPT, Claude, AIS.chat). Ein Zugang zu diesen Diensten ist nicht Teil des Vertrags. Deren Funktionen und Bedingungen können sich ändern.</li>
+          </ol>
+          <h3>§ 3 Vertragsschluss</h3>
+          <ol>
+            <li>Die Darstellung der Kurse auf der Website und im Moodle ist kein bindendes Angebot.</li>
+            <li>Auf der Bestellseite wählen Sie das Produkt, bestätigen die Pflichtangaben und werden zur Zahlungsseite von Stripe weitergeleitet. Mit Klick auf „Bezahlen“ bzw. „Abonnieren“ geben Sie ein verbindliches Angebot ab.</li>
+            <li>Der Vertrag kommt zustande, wenn die Zahlung erfolgreich ist. Sie erhalten danach eine Bestätigung per E-Mail mit Ihren Zugangsdaten. Den Zahlungsbeleg schickt Stripe in einer eigenen E-Mail.</li>
+            <li>Der Vertragstext wird nicht gesondert gespeichert. Die wesentlichen Angaben stehen in der Bestätigungsmail; diese AGB können Sie jederzeit auf dieser Seite abrufen und speichern.</li>
+            <li>Vertragssprache ist Deutsch.</li>
+          </ol>
+          <h3>§ 4 Preise und Zahlung</h3>
+          <ol>
+            <li>Es gelten die zum Zeitpunkt der Bestellung angegebenen Preise. Sie sind Endpreise. Nach § 19 Abs. 1 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</li>
+            <li>Die Zahlung erfolgt über den Zahlungsdienst Stripe (Stripe Payments Europe Ltd.) mit den dort angebotenen Zahlungsarten.</li>
+            <li>Einzelkurse und Pakete sind sofort fällig. Das Abonnement wird monatlich im Voraus abgerechnet.</li>
+          </ol>
+          <h3>§ 5 Zugang und Nutzung</h3>
+          <ol>
+            <li>Nach erfolgreicher Zahlung werden Sie in der Regel innerhalb weniger Minuten im gekauften Kurs eingeschrieben. Bei Zahlarten mit Verzögerung (z. B. Lastschrift) erfolgt die Freischaltung nach Zahlungseingang.</li>
+            <li>Einzelkurse und Pakete stehen Ihnen ohne zeitliche Begrenzung zur Verfügung, mindestens jedoch für drei Jahre ab Kauf. Inhalte können aktualisiert werden; der Kern des Kurses bleibt erhalten.</li>
+            <li>Der Zugang ist persönlich und nicht übertragbar. Zugangsdaten dürfen nicht weitergegeben werden.</li>
+            <li>Vorlagen, Prompts und Arbeitsblätter aus den Kursen dürfen Sie für Ihren eigenen Unterricht und Ihre eigene Arbeit nutzen und anpassen. Eine Weitergabe der Kursinhalte an Dritte, eine Veröffentlichung oder ein Weiterverkauf ist nicht erlaubt.</li>
+            <li>Im Community-Bereich gelten die dort genannten Regeln. Insbesondere dürfen keine Namen oder Daten von Schülerinnen und Schülern eingestellt werden. Beiträge, die gegen diese Regeln verstoßen, können entfernt werden.</li>
+          </ol>
+          <h3>§ 6 Laufzeit und Kündigung des Abonnements</h3>
+          <ol>
+            <li>Das Abonnement läuft auf unbestimmte Zeit und kann von Ihnen jederzeit zum Ende des laufenden Abrechnungsmonats gekündigt werden.</li>
+            <li>Die Kündigung ist möglich über den Link „<a href="vertraege-kuendigen.html">Verträge hier kündigen</a>“ auf jeder Seite der Website, über das Kundenportal von Stripe oder per E-Mail.</li>
+            <li>Mit Ende des Abonnements endet der Zugang zu den Kursen, die Sie nicht einzeln gekauft haben.</li>
+            <li>Das Recht zur außerordentlichen Kündigung bleibt unberührt.</li>
+          </ol>
+          <h3>§ 7 Gewährleistung</h3>
+          <p>Es gelten die gesetzlichen Vorschriften für digitale Produkte (§§ 327 ff. BGB). Mängel melden Sie bitte per E-Mail.</p>
+          <h3>§ 8 Haftung</h3>
+          <ol>
+            <li>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz.</li>
+            <li>Bei leichter Fahrlässigkeit haften wir nur bei Verletzung einer wesentlichen Vertragspflicht und begrenzt auf den vertragstypischen, vorhersehbaren Schaden.</li>
+            <li>Die Kurse geben Hinweise zum Einsatz von KI im Schulalltag. Die Verantwortung für den Einsatz im eigenen Unterricht, für die Prüfung von KI-Ergebnissen und für die Einhaltung schulischer und datenschutzrechtlicher Vorgaben liegt bei Ihnen.</li>
+          </ol>
+          <h3>§ 9 Streitbeilegung</h3>
+          <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+          <h3>§ 10 Schlussbestimmungen</h3>
+          <ol>
+            <li>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Zwingende Verbraucherschutzvorschriften des Staates Ihres gewöhnlichen Aufenthalts bleiben unberührt.</li>
+            <li>Sollten einzelne Bestimmungen unwirksam sein, bleibt der Vertrag im Übrigen wirksam.</li>
+          </ol>
         </section>
 
         <!-- WIDERRUF -->
         <section class="legal-section" id="widerruf">
           <h2>Widerrufsbelehrung</h2>
           <h3>Widerrufsrecht</h3>
-          <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
-          <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
-          <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns</p>
-          <div class="contact-box">
-            <p><strong>René Bohm</strong><br>Hagedorn 8<br>41334 Nettetal<br>E-Mail: <a href="mailto:rene.bohm92@gmail.com">rene.bohm92@gmail.com</a></p>
-          </div>
-          <p>mittels einer eindeutigen Erklärung (z.B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren.</p>
+          <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+          <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (René Bohm, „Endlich Feierabend“, Hagedorn 8, 41334 Nettetal, E-Mail: <a href="mailto:rene.bohm92@gmail.com">rene.bohm92@gmail.com</a>) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.</p>
+          <p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
           <h3>Folgen des Widerrufs</h3>
-          <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist.</p>
-          <h3>Erlöschen des Widerrufsrechts bei digitalen Inhalten</h3>
-          <p><strong>Wichtig:</strong> Das Widerrufsrecht erlischt bei digitalen Inhalten, wenn Sie ausdrücklich zugestimmt haben, dass wir mit der Ausführung des Vertrags vor Ablauf der Widerrufsfrist beginnen, und Sie Ihre Kenntnis davon bestätigt haben, dass Sie durch Ihre Zustimmung mit Beginn der Ausführung des Vertrags Ihr Widerrufsrecht verlieren.</p>
-          <p>Durch den sofortigen Download nach Kauf stimmen Sie dieser vorzeitigen Vertragserfüllung zu und verlieren Ihr Widerrufsrecht.</p>
+          <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Mit dem Widerruf endet Ihr Zugang zum Kurs.</p>
+          <h3>Vorzeitiges Erlöschen des Widerrufsrechts</h3>
+          <p>Bei einem Vertrag über die Bereitstellung digitaler Inhalte (Online-Kurs, Paket, Abonnement) erlischt Ihr Widerrufsrecht, wenn wir mit der Ausführung des Vertrags begonnen haben, nachdem Sie</p>
+          <ol>
+            <li>ausdrücklich zugestimmt haben, dass wir vor Ablauf der Widerrufsfrist mit der Ausführung des Vertrags beginnen,</li>
+            <li>Ihre Kenntnis davon bestätigt haben, dass Sie durch Ihre Zustimmung mit Beginn der Ausführung des Vertrags Ihr Widerrufsrecht verlieren, und</li>
+            <li>wir Ihnen eine Bestätigung des Vertrags mit dem Inhalt dieser Zustimmung auf einem dauerhaften Datenträger (E-Mail) zur Verfügung gestellt haben.</li>
+          </ol>
+          <p>Die Ausführung beginnt mit der Freischaltung Ihres Zugangs im Moodle. Die Zustimmung geben Sie auf der Bestellseite durch ein Pflicht-Häkchen; die Bestätigung erhalten Sie mit der Freischaltungs-E-Mail.</p>
           <h3>Muster-Widerrufsformular</h3>
-          <div class="contact-box">
-            <p><em>Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück an:</em></p>
-            <p>René Bohm<br>Hagedorn 8<br>41334 Nettetal<br>E-Mail: <a href="mailto:rene.bohm92@gmail.com">rene.bohm92@gmail.com</a></p>
-            <p style="margin-top:14px;"><em>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</em></p>
-            <p><em>Bestellt am (*)/erhalten am (*)</em></p>
-            <p><em>Name des/der Verbraucher(s)</em></p>
-            <p><em>Anschrift des/der Verbraucher(s)</em></p>
-            <p><em>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</em></p>
-            <p><em>Datum</em></p>
-            <p style="font-size:13px;"><em>(*) Unzutreffendes streichen</em></p>
-          </div>
+          <p>(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)</p>
+          <p>An René Bohm, „Endlich Feierabend“, Hagedorn 8, 41334 Nettetal, E-Mail: <a href="mailto:rene.bohm92@gmail.com">rene.bohm92@gmail.com</a>:</p>
+          <ul class="widerruf-formular">
+            <li>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Bereitstellung der folgenden digitalen Inhalte (*)/die Erbringung der folgenden Dienstleistung (*):</li>
+            <li>Bestellt am (*)/erhalten am (*):</li>
+            <li>Name des/der Verbraucher(s):</li>
+            <li>Anschrift des/der Verbraucher(s):</li>
+            <li>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier):</li>
+            <li>Datum:</li>
+          </ul>
+          <p>(*) Unzutreffendes streichen.</p>
         </section>
       </div>
     </div>
