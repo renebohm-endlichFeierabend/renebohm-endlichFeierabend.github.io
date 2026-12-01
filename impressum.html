@@ -37,6 +37,8 @@
   .contact-box{background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--ink);
     border-radius:var(--r);padding:22px 24px;margin:16px 0;}
   .contact-box p{color:var(--text);margin-bottom:8px;}
+  .legal-layout>*{min-width:0;}
+  .legal-section h2,.legal-section h3{overflow-wrap:break-word;hyphens:auto;}
   @media (max-width:820px){ .legal-layout{grid-template-columns:1fr;} .legal-toc{position:static;} }
 </style>
 </head>
@@ -47,6 +49,7 @@
   <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 </svg>
 
+<div class="ef-bar"><a href="community.html"><span class="ef-bar__neu">Neu</span> <span class="ef-bar__lang">Die kostenlose Community für Lehrkräfte, die KI im Unterricht nutzen.</span><span class="ef-bar__kurz">Kostenlose KI-Community für Lehrkräfte</span> <span class="ef-bar__cta">Jetzt beitreten&nbsp;→</span></a></div>
 <nav class="ef-nav">
   <div class="ef-nav__in">
     <a href="index.html" class="ef-logo">
@@ -55,6 +58,7 @@
     </a>
     <ul class="ef-nav__menu" id="nav">
       <li><a href="index.html">Start</a></li>
+      <li><a href="community.html" class="nav-community">Community <span class="nav-frei">kostenlos</span></a></li>
       <li><a href="workshops.html">Workshops</a></li>
       <li><a href="erstgespraech.html">Schulleitungen</a></li>
           <li><a href="endlich-feierabend.html">Online-Kurs</a></li>
@@ -140,7 +144,17 @@
           <p>Wir nutzen das Double-Opt-in-Verfahren: Nach der Anmeldung erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst nach der Bestätigung sind Sie eingetragen. Unbestätigte Anmeldungen löschen wir automatisch nach 72 Stunden.</p>
           <p>Die Daten liegen auf unserem Server bei Hetzner (siehe Hosting). Die E-Mails versenden wir über unser E-Mail-Postfach bei der STRATO AG; dafür besteht ein Vertrag zur Auftragsverarbeitung.</p>
           <p>Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können sie jederzeit über den Abmeldelink in jeder E-Mail oder per Nachricht an die unten genannte Adresse widerrufen. Ihre Adresse wird dann vollständig gelöscht.</p>
-          <h3>6. Ihre Rechte</h3>
+          <h3 id="moodle">6. Community und Kurse (Moodle)</h3>
+          <!-- Stand 24.11.2026, Fakten aus der Moodle-Konfiguration; Entscheidung bohm: Protokolle 180 Tage, E-Mail-Adressen verborgen. Keine Rechtsberatung. -->
+          <p>Unter moodle.endlich-feierabend-ki.de betreiben wir eine Lernplattform auf Basis der freien Software Moodle. Dort finden Sie unsere Community (Foren „Fragen &amp; Antworten“ und „Zeig dein Ergebnis“) sowie kostenlose und kostenpflichtige Kurse. Die Plattform läuft auf unserem eigenen Server bei der Hetzner Online GmbH in Deutschland (siehe Hosting).</p>
+          <p><strong>Registrierung und Nutzerkonto:</strong> Für die Nutzung legen Sie ein Konto an. Dabei verarbeiten wir Benutzername, Passwort (nur verschlüsselt gespeichert), E-Mail-Adresse, Vor- und Nachname sowie freiwillig Ort und Land. Zur Bestätigung erhalten Sie eine E-Mail mit einem Link; nicht bestätigte Registrierungen löschen wir automatisch nach 7 Tagen. Systemnachrichten (z. B. Bestätigung, Passwort zurücksetzen, Benachrichtigungen aus Foren, die Sie abonniert haben) versenden wir über unser E-Mail-Postfach bei der STRATO AG, mit der ein Vertrag zur Auftragsverarbeitung besteht.</p>
+          <p><strong>Beiträge und Sichtbarkeit:</strong> Was Sie in Foren schreiben oder hochladen, ist für alle angemeldeten Mitglieder sichtbar, zusammen mit Ihrem Namen und, falls hochgeladen, Ihrem Profilbild. Ihr Profil sehen nur angemeldete Mitglieder. Ihre E-Mail-Adresse ist für andere Mitglieder standardmäßig verborgen; Sie können das in Ihrem Profil ändern. Bitte veröffentlichen Sie keine personenbezogenen Daten Dritter, insbesondere keine Daten von Schülerinnen und Schülern.</p>
+          <p><strong>Technische Daten und Protokolle:</strong> Moodle protokolliert Aktivitäten auf der Plattform (z. B. Anmeldungen, aufgerufene Kurse und Aktivitäten, Bearbeitungsstände) zusammen mit Zeitpunkt und IP-Adresse. Diese Protokolle dienen dem sicheren Betrieb und der Fehlersuche und werden nach 180 Tagen automatisch gelöscht. Ihren Lernfortschritt in Kursen (abgeschlossene Aktivitäten, Testversuche, Abgaben) speichert Moodle davon getrennt, solange Ihr Konto besteht.</p>
+          <p><strong>Cookies:</strong> Moodle setzt ein technisch notwendiges Sitzungs-Cookie („MoodleSession“), damit Sie angemeldet bleiben. Es wird beim Schließen des Browsers bzw. beim Abmelden ungültig und nur über eine verschlüsselte Verbindung übertragen. Nur wenn Sie bei der Anmeldung „Anmeldename merken“ anhaken, speichert ein weiteres Cookie Ihren Anmeldenamen. Wir setzen auf der Plattform keine Analyse- oder Werbe-Cookies ein.</p>
+          <p><strong>Kauf von Kursen:</strong> Bezahlkurse buchen Sie auf dieser Website; die Einschreibung im Moodle erfolgt danach automatisch. Die Angaben zur Zahlungsabwicklung ergänzen wir hier, sobald der Kursverkauf startet.</p>
+          <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Nutzungsvertrag über Konto, Community und Kurse) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb, z. B. Protokolle).</p>
+          <p><strong>Speicherdauer und Löschung:</strong> Ihre Kontodaten speichern wir, solange Ihr Konto besteht. Auf Ihre Nachricht an die unten genannte Adresse löschen wir Ihr Konto und Ihre Beiträge. Gesetzliche Aufbewahrungspflichten (z. B. für Rechnungen bei Bezahlkursen) bleiben unberührt.</p>
+          <h3>7. Ihre Rechte</h3>
           <p>Sie haben jederzeit das Recht:</p>
           <ul>
             <li>Auskunft über Ihre bei uns gespeicherten Daten zu erhalten (Art. 15 DSGVO)</li>
@@ -224,6 +238,7 @@
       <div>
         <h4>Angebote</h4>
         <ul class="ef-footer__links">
+          <li><a href="community.html">Community (kostenlos)</a></li>
           <li><a href="assistenten.html">KI-Assistenten</a></li>
           <li><a href="ki-kickstart.html">KI-Kickstart PDF</a></li>
           <li><a href="workshops.html">Workshops</a></li>
