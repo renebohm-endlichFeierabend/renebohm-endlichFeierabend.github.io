@@ -14,6 +14,8 @@ import type { Class, Grade, PlannedExam, Student, Todo } from '../../types';
 // Mehrere Kurse auf einmal aus WebUntis übernehmen (seit 2026-12-01, Einstieg der Einführung):
 // je gewähltem Unterricht eine Klasse mit Schülerliste, dazu die in WebUntis angelegten Prüfungen
 // (Klassenarbeiten/Klausuren) als „Klassenarbeiten“ und, wo schon vorhanden, deren Noten.
+// Dazu die SoMi-Quartalsnoten (Notenart „SoMi 1.Quartal“ bzw. „SoMi 3.Quartal“) als entschiedene Quartalsnote;
+// ihr Datum wird das Quartalsende der Klasse. Quartal 2/4 ist die Halbjahresnote und bleibt außen vor.
 
 function termKeyFuer(datum: string): string {
   const d = new Date(`${datum}T12:00:00`);
@@ -30,7 +32,7 @@ function notenwert(note: string): number | null {
   return Number.isFinite(z) && z >= 1 && z <= 6 ? z : null;
 }
 
-interface Ergebnis { name: string; schueler: number; arbeiten: number; noten: number; fehler?: string }
+interface Ergebnis { name: string; schueler: number; arbeiten: number; noten: number; quartal: number; fehler?: string }
 
 export default function WebUntisKlassen() {
   const navigate = useNavigate();
@@ -81,7 +83,7 @@ export default function WebUntisKlassen() {
         const klasse: Class = { id: `${Date.now()}-${k.lsId}`, name, students, createdAt: Date.now() };
 
         // Prüfungen und vorhandene Noten (eine Klasse ohne Schüler hat keine Matrix: dann eben ohne)
-        let arbeiten = 0, noten = 0;
+        let arbeiten = 0, noten = 0, quartal = 0;
         try {
           const m = await wuMatrix<WuMatrix>(k.lsId);
           for (const p of m.pruefungen.filter((x) => x.datum)) {
@@ -114,12 +116,32 @@ export default function WebUntisKlassen() {
               }
             }
           }
+          // SoMi-Quartalsnoten (erstes Quartal des Halbjahres: 1 bzw. 3)
+          const enden = new Map<string, Map<string, number>>();   // termKey → Datum → Anzahl
+          for (const zeile of m.schueler) {
+            const st = idZuSchueler.get(zeile.id);
+            if (!st) continue;
+            for (const n of zeile.noten) {
+              const q = /somi\D*([1-4])/i.exec(n.art)?.[1];
+              if (!q || !(q === '1' || q === '3') || !n.datum || !n.note.trim()) continue;
+              const tk = termKeyFuer(n.datum);
+              st.quartalsnoten = { ...(st.quartalsnoten ?? {}), [tk]: { note: n.note.trim(), schnitt: null, datum: `${n.datum}T12:00:00.000Z` } };
+              const z = enden.get(tk) ?? new Map<string, number>();
+              z.set(n.datum, (z.get(n.datum) ?? 0) + 1);
+              enden.set(tk, z);
+              quartal++;
+            }
+          }
+          for (const [tk, z] of enden) {
+            const haeufigstes = [...z.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0][0];
+            klasse.quartalsende = { ...(klasse.quartalsende ?? {}), [tk]: haeufigstes };
+          }
         } catch { /* ohne Prüfungen weiter */ }
         neueKlassen.push(klasse);
         kursMerken(klasse.id, k.lsId);
-        bericht.push({ name, schueler: students.length, arbeiten, noten });
+        bericht.push({ name, schueler: students.length, arbeiten, noten, quartal });
       } catch (e) {
-        bericht.push({ name, schueler: 0, arbeiten: 0, noten: 0, fehler: String((e as Error).message || e) });
+        bericht.push({ name, schueler: 0, arbeiten: 0, noten: 0, quartal: 0, fehler: String((e as Error).message || e) });
       }
     }
     await saveData({
@@ -146,7 +168,7 @@ export default function WebUntisKlassen() {
               <div className="font-medium text-stone-800">{e.name}</div>
               <div className={`text-xs ${e.fehler ? 'text-red-600' : 'text-stone-500'}`}>
                 {e.fehler ? `Nicht übernommen: ${e.fehler}`
-                  : `${e.schueler} Schülerinnen und Schüler · ${e.arbeiten} Klassenarbeit${e.arbeiten === 1 ? '' : 'en'}${e.noten ? ` · ${e.noten} Noten` : ''}`}
+                  : `${e.schueler} Schülerinnen und Schüler · ${e.arbeiten} Klassenarbeit${e.arbeiten === 1 ? '' : 'en'}${e.noten ? ` · ${e.noten} KA-Note${e.noten === 1 ? '' : 'n'}` : ''}${e.quartal ? ` · ${e.quartal} SoMi-Quartalsnote${e.quartal === 1 ? '' : 'n'}` : ''}`}
               </div>
             </li>
           ))}
@@ -166,7 +188,7 @@ export default function WebUntisKlassen() {
       {!angemeldet && (
         <>
           <p className="text-sm text-stone-600 mb-3">Melde dich mit deinem WebUntis-Konto an. Danach wählst du, welche deiner Kurse ins Notenbuch kommen.
-            Schülerlisten und die in WebUntis eingetragenen Klassenarbeiten werden mit übernommen.</p>
+            Schülerlisten, die in WebUntis eingetragenen Klassenarbeiten und die SoMi-Quartalsnoten werden mit übernommen.</p>
           <WebUntisAnmeldung onFertig={() => setAngemeldet(true)} />
         </>
       )}

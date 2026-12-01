@@ -14,7 +14,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon-192.png', 'icon-512.png', 'sounds/*.mp3'],
+      includeAssets: ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-64.png'],
       manifest: {
         name: 'Feierabend-Notenbuch',
         short_name: 'Notenbuch',
@@ -22,12 +22,12 @@ export default defineConfig({
         start_url: BASE,
         scope: BASE,
         display: 'standalone',
-        background_color: '#fafaf7',
+        background_color: '#0B2240',
         theme_color: '#1c1917',
         icons: [
           { src: `${BASE}icon-192.png`, sizes: '192x192', type: 'image/png' },
           { src: `${BASE}icon-512.png`, sizes: '512x512', type: 'image/png' },
-          { src: `${BASE}icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: `${BASE}icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
