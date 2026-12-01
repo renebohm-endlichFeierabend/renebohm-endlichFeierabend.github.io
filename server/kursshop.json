@@ -1,0 +1,101 @@
+{
+  "_hinweis": "Zuordnung Produkt -> Moodle und Anzeigepreise des Kursshops. Ein Produkt mit platzhalter: true zeigt das Schild „Platzhalter“. Der Preis hier muss zum Stripe-Preis passen, sonst lehnt die Bestellseite ab. sichtbar: false blendet ein Produkt auf /kurse/ aus und sperrt die Bestellseite; Webhooks, Kohorte und Kündigung funktionieren weiter. Stripe-Preis-IDs kommen aus der Umgebung (Name in stripe_preis_env), nie ins Repo. /kurse/ lädt die Liste von /api/kauf/produkte; der statische Rückfall in kurse/index.html muss zu den sichtbaren Produkten passen (der Test prüft das). Ein Paket ist ein Einzelkauf (art einzelkurs) mit \"enthaelt\": Liste von Produktschlüsseln; ein Kauf schreibt in alle enthaltenen Moodle-Kurse ein, eine Erstattung trägt aus allen aus. Die Ersparnis berechnet sich aus den Einzelpreisen. Pakete stehen auf /kurse/ vor den Einzelkursen.",
+  "moodle_url": "https://moodle.endlich-feierabend-ki.de",
+  "produkte": {
+    "paket-alle-4": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": true,
+      "titel": "Alle 4 Kurse im Paket",
+      "beschreibung": "Moodle-Kurse mit KI bauen, Differenzieren, Elternbriefe sowie Klausuren und Erwartungshorizonte mit KI zusammen. Einmal zahlen, dauerhaft Zugang zu allen vier Kursen im Moodle.",
+      "preis_cent": 4500,
+      "enthaelt": [
+        "moodle-kurse-mit-ki",
+        "differenzieren-mit-ki",
+        "elternbriefe-einfache-sprache",
+        "klausuren-mit-ki"
+      ],
+      "paket_hinweis": "Du hast schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.",
+      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_4"
+    },
+    "paket-alle-3": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": false,
+      "titel": "Alle 3 Kurse im Paket",
+      "beschreibung": "Moodle-Kurse mit KI bauen, Differenzieren mit KI und Elternbriefe mit KI zusammen. Einmal zahlen, dauerhaft Zugang zu allen drei Kursen im Moodle.",
+      "preis_cent": 3900,
+      "enthaelt": [
+        "moodle-kurse-mit-ki",
+        "differenzieren-mit-ki",
+        "elternbriefe-einfache-sprache"
+      ],
+      "paket_hinweis": "Du hast schon einen der Kurse? Das Paket kostet trotzdem 39 €, eine Anrechnung gibt es derzeit nicht.",
+      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_3"
+    },
+    "moodle-kurse-mit-ki": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": true,
+      "titel": "Moodle-Kurse mit KI bauen",
+      "beschreibung": "Ein fertiger Moodle-Abschnitt zu einem Thema Ihres Unterrichts: Erklärseite, Test mit Rückmeldung und interaktive H5P-Übung, mit ChatGPT oder Claude erstellt und in Ihr Moodle importiert. Dazu Prompt-Vorlage und Prüfliste für den nächsten Abschnitt. Ca. 2,5 bis 3 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.",
+      "preis_cent": 2900,
+      "moodle_kurs_id": 31,
+      "stripe_preis_env": "STRIPE_PRICE_MOODLE_KURSE_MIT_KI"
+    },
+    "differenzieren-mit-ki": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": true,
+      "titel": "Ein Arbeitsblatt, drei Niveaus – differenzieren mit KI",
+      "beschreibung": "Aus Ihrem eigenen Arbeitsblatt werden drei Niveaus mit gleichem Lernziel, dazu gestufte Tippkarten und ein Lösungsblatt. Für alle Fächer, ca. 90 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.",
+      "preis_cent": 1200,
+      "moodle_kurs_id": 36,
+      "stripe_preis_env": "STRIPE_PRICE_KURS_DIFFERENZIEREN"
+    },
+    "elternbriefe-einfache-sprache": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": true,
+      "titel": "Elternbriefe und einfache Sprache mit KI",
+      "beschreibung": "Ihr nächster Elternbrief klar formuliert und in einfacher Sprache, mit Prüfpunkten für Übersetzungen und einer eigenen Prompt-Vorlage. Ca. 60 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.",
+      "preis_cent": 900,
+      "moodle_kurs_id": 37,
+      "stripe_preis_env": "STRIPE_PRICE_KURS_ELTERNBRIEFE"
+    },
+    "klausuren-mit-ki": {
+      "art": "einzelkurs",
+      "aktiv": true,
+      "sichtbar": true,
+      "titel": "Klausuren und Erwartungshorizonte mit KI",
+      "beschreibung": "Ihre nächste Klausur mit Aufgaben über die Anforderungsbereiche I–III, Erwartungshorizont und Notentabelle nach den Absprachen Ihrer Fachschaft. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.",
+      "preis_cent": 1900,
+      "moodle_kurs_id": 39,
+      "stripe_preis_env": "STRIPE_PRICE_KURS_KLAUSUREN"
+    },
+    "abo-alle-kurse": {
+      "art": "abo",
+      "aktiv": true,
+      "sichtbar": false,
+      "titel": "Abo: alle Kurse",
+      "beschreibung": "Zugang zu allen Bezahlkursen, solange das Abo läuft. Monatlich kündbar.",
+      "preis_cent": 499,
+      "intervall": "Monat",
+      "moodle_kohorte": "abo-alle-kurse",
+      "moodle_kohorte_id_env": "MOODLE_ABO_KOHORTE_ID",
+      "stripe_preis_env": "STRIPE_PRICE_ABO_ALLE_KURSE"
+    }
+  },
+  "kostenlos": [
+    {
+      "titel": "ChatGPT für Einsteiger",
+      "beschreibung": "Der kostenlose Einstieg in 45 Minuten, komplett am Handy: Konto sicher einrichten, ein Prompt-Muster für gute Antworten, drei Aufgaben aus dem Schulalltag und wo KI sich irrt.",
+      "moodle_kurs_id": 38
+    },
+    {
+      "titel": "Ihr KI-Arbeitsplatz",
+      "beschreibung": "Der kostenlose zweite Schritt, ca. 60 bis 75 Minuten: ein Projekt für eine Ihrer Lerngruppen in Claude oder ChatGPT, mit Anweisungen, anonymer Beschreibung der Gruppe und Ihrer Stilvorlage. Danach reicht ein Satz für passendes Material.",
+      "moodle_kurs_id": 40
+    }
+  ]
+}
