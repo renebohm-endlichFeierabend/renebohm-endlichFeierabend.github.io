@@ -15,7 +15,7 @@
         "elternbriefe-einfache-sprache",
         "klausuren-mit-ki"
       ],
-      "paket_hinweis": "Du hast schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.",
+      "paket_hinweis": "Sie haben schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.",
       "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_4"
     },
     "paket-alle-3": {
@@ -30,7 +30,7 @@
         "differenzieren-mit-ki",
         "elternbriefe-einfache-sprache"
       ],
-      "paket_hinweis": "Du hast schon einen der Kurse? Das Paket kostet trotzdem 39 €, eine Anrechnung gibt es derzeit nicht.",
+      "paket_hinweis": "Sie haben schon einen der Kurse? Das Paket kostet trotzdem 39 €, eine Anrechnung gibt es derzeit nicht.",
       "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_3"
     },
     "moodle-kurse-mit-ki": {

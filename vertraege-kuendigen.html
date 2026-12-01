@@ -62,18 +62,18 @@
 <main class="schmal">
 <div class="eyebrow">Kündigung</div>
 <h1>Verträge hier kündigen</h1>
-<p class="lead">Hier kündigst du einen laufenden Vertrag mit Endlich Feierabend, zum Beispiel dein Abo. Du bekommst sofort eine Eingangsbestätigung per E-Mail.</p>
+<p class="lead">Hier kündigen Sie einen laufenden Vertrag mit Endlich Feierabend, zum Beispiel Ihr Abo. Sie bekommen sofort eine Eingangsbestätigung per E-Mail.</p>
 <!-- [U] Bestätigungsseite nach § 312k Abs. 2 BGB: Angaben und Schaltfläche „Jetzt kündigen“. Nicht rechtlich geprüft. -->
 <form class="box" method="post" action="/api/kuendigen">
   <label class="hp" aria-hidden="true">Bitte leer lassen <input name="website" tabindex="-1" autocomplete="off"></label>
   <div class="feld">
-    <label for="name">Dein Name</label>
+    <label for="name">Ihr Name</label>
     <input type="text" id="name" name="name" required maxlength="200" autocomplete="name">
   </div>
   <div class="feld">
     <label for="email">E-Mail-Adresse</label>
     <input type="email" id="email" name="email" required maxlength="254" autocomplete="email">
-    <span class="hilfe">Die Adresse, mit der du bestellt hast. Dorthin schicken wir die Bestätigung deiner Kündigung.</span>
+    <span class="hilfe">Die Adresse, mit der Sie bestellt haben. Dorthin schicken wir die Bestätigung Ihrer Kündigung.</span>
   </div>
   <div class="feld">
     <label for="vertrag">Welcher Vertrag?</label>
@@ -101,10 +101,10 @@
     <label class="wahl"><input type="radio" name="zeitpunkt" value="datum"> Zu einem bestimmten Datum:</label>
     <input type="date" name="datum" aria-label="Datum der Kündigung">
   </fieldset>
-  <p class="klein">Ein Abo endet bei ordentlicher Kündigung zum Ende des bereits bezahlten Abrechnungszeitraums; bis dahin bleibt dein Zugang bestehen.</p>
+  <p class="klein">Ein Abo endet bei ordentlicher Kündigung zum Ende des bereits bezahlten Abrechnungszeitraums; bis dahin bleibt Ihr Zugang bestehen.</p>
   <p style="margin-top:20px;"><button type="submit" class="btn btn--primary btn--lg">Jetzt kündigen</button></p>
 </form>
-<p class="klein">Du kannst auch formlos per E-Mail oder Brief kündigen (Kontakt im <a href="/impressum.html">Impressum</a>).</p>
+<p class="klein">Sie können auch formlos per E-Mail oder Brief kündigen (Kontakt im <a href="/impressum.html">Impressum</a>).</p>
 </main>
 
 <footer class="ef-footer">
