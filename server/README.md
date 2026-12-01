@@ -65,7 +65,9 @@ Test: `python -m pytest server/` (braucht `fastapi`, `python-multipart`, `httpx`
 
 ## Kursshop (Kauf → Einschreibung im Moodle)
 
-Stand 2026-11-20, Branch `kursshop`, **noch nicht ausgerollt, noch kein echter Stripe-Test**. Entscheidung bohm (20.11.):
+Stand 2026-12-01, Branch `kursshop` (auf `server-umzug` gebracht), **noch nicht ausgerollt, noch kein echter
+Stripe-Test**. Sichtbar: Paket „Alle 4 Kurse“ und die Kurse 31, 36, 37, 39; „Alle 3 Kurse“ und das Abo sind
+verborgen. Kostenlos: Kurse 38 und 40. Entscheidung bohm (20.11.):
 Zahlung über **Stripe direkt** (Checkout, Billing, Kundenportal), nicht Digistore24.
 Code: `server/kursshop.py` (in `create_app()` eingebunden), Zuordnung und Preise: `server/kursshop.json`, Tests:
 `server/test_kursshop.py`. Keine neuen Pakete: Stripe und Moodle werden mit `urllib` aus der Standardbibliothek
@@ -102,13 +104,14 @@ Antworten an Stripe: 200 (erledigt oder „Klärung nötig“, dann Mail an `KUR
 Fehlern (Moodle/Stripe nicht erreichbar, SMTP fehlt) → Stripe wiederholt bis zu 3 Tage. Nach einer Klärung:
 `web.sh kauf-nachholen EF-…`.
 
-**Moodle-Konten (Stand: Moodle verschickt keine Mails).** Neue Konten bekommen ein zufälliges Startpasswort
+**Moodle-Konten.** Moodle verschickt seit 20.11.2026 Mails (über Strato). Empfohlen deshalb
+`MOODLE_CREATEPASSWORD=1`: Moodle schickt die Zugangsdaten selbst, unsere Mail nennt nur Benutzername und
+Login-Link, bei vorhandenen Konten den Link „Passwort vergessen“. Mit `MOODLE_CREATEPASSWORD=0` (alter Weg): Neue Konten bekommen ein zufälliges Startpasswort
 (16 Zeichen, erfüllt die Standard-Passwortregeln) mit `createpassword=0` und der Präferenz
 `auth_forcepasswordchange=1` (in `core_user_create_users` → `preferences`, keine weitere Funktion nötig). Das
 Passwort steht nur in der Bestätigungsmail der Website (mit Benutzername und Login-Link), nie im Log, nie in der
 Datenbank (der Test prüft das). Benutzername = E-Mail-Adresse (unerlaubte Zeichen ersetzt). Vorhandene Konten
-bekommen nur den Login-Link. Später, wenn Moodle Mails verschickt: `MOODLE_CREATEPASSWORD=1`. Der Link „Passwort
-vergessen“ geht derzeit nicht (läuft über Moodle-Mail), deshalb steht in der Mail „antworte auf diese Mail“.
+bekommen nur den Login-Link und den Hinweis „antworte auf diese Mail“.
 Name fürs Konto: Rechnungsname aus Stripe. Die Mail weist auf den Community-Bereich der Moodle-Startseite hin.
 
 ### Was root in `/etc/website/website.env` eintragen muss
@@ -125,11 +128,10 @@ Die Vorlage `deploy/website.env.vorlage` enthält alle neuen Zeilen; eine besteh
 | `MOODLE_ABO_KOHORTE_ID` | `1` (ID der Kohorte `abo-alle-kurse` laut root; zum Entfernen nötig, `core_cohort_delete_cohort_members` will die ID) |
 | `KURSSHOP_ADMIN_MAIL` | Adresse von bohm für Meldungen |
 | `KURSSHOP_AKTIV` | `1` erst, wenn `web.sh kauf-pruefen` ohne Fehler durchläuft |
-| Schalter | `KURSSHOP_FREI_AKTIV=0`, `MOODLE_CREATEPASSWORD=0`, `KURSSHOP_AUSTRAGEN=1` (Standard), `KURSSHOP_AUFBEWAHRUNG_BUCHUNG_JAHRE=8`, `KURSSHOP_AUFBEWAHRUNG_SONST_JAHRE=3`, optional `STRIPE_PORTAL_LOGIN_URL` |
+| Schalter | `KURSSHOP_FREI_AKTIV=1` (zeigt Kurse 38 und 40), `MOODLE_CREATEPASSWORD=1`, `KURSSHOP_AUSTRAGEN=1` (Standard), `KURSSHOP_AUFBEWAHRUNG_BUCHUNG_JAHRE=8`, `KURSSHOP_AUFBEWAHRUNG_SONST_JAHRE=3`, optional `STRIPE_PORTAL_LOGIN_URL` |
 
-**Umstellen, sobald Moodle Mails schickt:** `KURSSHOP_FREI_AKTIV=1`, `MOODLE_CREATEPASSWORD=1`, dann
-`systemctl restart website-api`. Mit `MOODLE_CREATEPASSWORD=1` steht in unserer Mail statt des Startpassworts
-„Deine Zugangsdaten kommen per Mail von Moodle“.
+Mit `MOODLE_CREATEPASSWORD=1` steht in unserer Mail statt des Startpassworts „Deine Zugangsdaten kommen per Mail
+von Moodle“. Beide Schalter wirken nach `systemctl restart website-api`.
 
 Danach `update.sh` (baut `kurse/` mit, schreibt die Caddy-Datei neu: `/api/kauf/stripe` darf bis 1 MB groß sein,
 der Rest von `/api/` bleibt bei 16 KB) und `web.sh kauf-pruefen` (zeigt Testmodus/Live, Moodle-Funktionen, ob die
@@ -157,7 +159,7 @@ Stripe-Preise zu `kursshop.json` passen und ob die Kohorten-ID fehlt; ändert ni
 
 ### Testen (Testmodus, ohne echtes Geld)
 
-- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 27 Tests: Bestellseite,
+- Lokal ohne Stripe: `python -m pytest server/` (Stripe und Moodle nachgestellt; 30 Tests: Bestellseite,
   Signatur, Idempotenz, alle Ereignisarten, Erstattung mit/ohne Schalter, Abo-Ablauf, Kündigung, HTTP-Schicht,
   Abgleich `kurse/index.html` ↔ `kursshop.json`).
 - Mit Stripe-Testmodus: auf `/kurse/` kaufen, Testkarte `4242 4242 4242 4242`, beliebiges künftiges Datum,
@@ -222,13 +224,12 @@ Die Belege selbst liegen bei Stripe bzw. in der Buchhaltung.
 
 ### Offen
 
-- Zum Start (Entscheidung bohm 20.11.): ein Bezahlkurs „Moodle-Kurse mit KI bauen“ (Kurs 31). Titel, Text und Preis
-  (29 €) sind Platzhalter (`platzhalter: true`, auf der Seite rot markiert), Preis legt bohm fest. Bei Änderung
-  `kursshop.json` und den statischen Rückfall in `kurse/index.html` anpassen; der Test vergleicht sie.
+- Preise und Texte: Bei Änderung `kursshop.json` und den statischen Rückfall in `kurse/index.html` anpassen;
+  der Test vergleicht sie. Der Preis muss zum Stripe-Preis passen.
 - Abo (4,99 €/Monat) ist ausgeblendet (`sichtbar: false`): keine Anzeige, keine Bestellseite; Webhooks, Kohorte und
   Kündigung funktionieren. Einblenden: `sichtbar: true`, Preis-ID eintragen, statischen Rückfall ergänzen.
-- „Kostenlos starten“ (Kurs 30): ausgeblendet bis `KURSSHOP_FREI_AKTIV=1` (Moodle-Mailversand und
-  Selbstregistrierung nötig; Kurs 30 sichtbar schalten).
+- „Kostenlos starten“ (Kurse 38 und 40): sichtbar mit `KURSSHOP_FREI_AKTIV=1`. Der Link führt in den Kurs;
+  ohne Konto leitet Moodle zur Anmeldung mit Selbstregistrierung.
 - Ungeprüft gegen das echte Moodle: `preferences`/`auth_forcepasswordchange` beim Anlegen, Verhalten von
   `core_cohort_add_cohort_members` bei schon vorhandenem Mitglied (Code erwartet: nur Warnung).
 - Schullizenzen / B2B: nicht gebaut.

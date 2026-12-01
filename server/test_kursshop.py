@@ -271,6 +271,15 @@ def test_einzelkurs_vorhandenes_konto(shop):
     assert shop.moodle.enrol == {(5, 31)}
     text = shop.kunde()[0][2]
     assert "schon ein Konto" in text and "erika" in text and "Startpasswort" not in text
+    assert "Antworte einfach" in text and "forgot_password" not in text
+
+
+def test_vorhandenes_konto_passwort_vergessen_ueber_moodle(shop, monkeypatch):
+    monkeypatch.setenv("MOODLE_CREATEPASSWORD", "1")  # Moodle verschickt Mails
+    shop.moodle.users[5] = {"id": 5, "username": "erika", "email": "erika@beispiel.de"}
+    nr, daten = bestellen(shop)
+    senden(shop, checkout_event(nr, daten, email="erika@beispiel.de"))
+    assert "/login/forgot_password.php" in shop.kunde()[0][2]
 
 
 def test_createpassword_schalter(shop, monkeypatch):
@@ -484,12 +493,15 @@ def test_kursseite_passt_zur_konfiguration(shop):
 
 def test_produktliste_und_frei_schalter(shop, monkeypatch):
     d = shop.c.get("/api/kauf/produkte").json()
-    assert [p["produkt"] for p in d["kaufbar"]] == ["moodle-kurse-mit-ki"]  # Abo ausgeblendet
-    assert d["kaufbar"][0]["platzhalter"] and d["kaufbar"][0]["preis"] == "29,00 €"
+    # Paket zuerst, paket-alle-3 und Abo ausgeblendet
+    assert [p["produkt"] for p in d["kaufbar"]] == ["paket-alle-4", "moodle-kurse-mit-ki", "differenzieren-mit-ki",
+                                                    "elternbriefe-einfache-sprache", "klausuren-mit-ki"]
+    assert d["kaufbar"][0]["ersparnis"] == "24 €" and d["kaufbar"][0]["preis"] == "45,00 €"
+    assert not any(p["platzhalter"] for p in d["kaufbar"])
     assert d["kostenlos"] == [] and d["buchung_offen"] is True
     monkeypatch.setenv("KURSSHOP_FREI_AKTIV", "1")
     d = shop.c.get("/api/kauf/produkte").json()
-    assert d["kostenlos"][0]["link"].endswith("/course/view.php?id=38")
+    assert [f["link"].rsplit("=", 1)[1] for f in d["kostenlos"]] == ["38", "40"]
     assert shop.c.get("/api/health").json()["kursshop"]["frei"] is True
 
 

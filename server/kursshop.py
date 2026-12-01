@@ -425,7 +425,9 @@ def kundenmail(b: sqlite3.Row, p: dict, username: str, passwort: str | None, kon
     else:
         zugang = (f"Du hast schon ein Konto im Moodle (Benutzername: {username}). Melde dich wie gewohnt an:\n"
                   f"  {m}/login/index.php\n"
-                  f"Passwort vergessen? Antworte einfach auf diese Mail, dann helfe ich dir weiter.\n")
+                  + (f"Passwort vergessen? Neues Passwort anfordern: {m}/login/forgot_password.php\n"
+                     if schalter("MOODLE_CREATEPASSWORD") else
+                     "Passwort vergessen? Antworte einfach auf diese Mail, dann helfe ich dir weiter.\n"))
     abo = ""
     if p["art"] == "abo":
         abo = (f"\nDein Abo verlängert sich jeden {p['intervall']} automatisch und ist jederzeit zum Ende des "
