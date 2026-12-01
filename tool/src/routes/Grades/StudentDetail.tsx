@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Trash2, TrendingUp, MessageCircle, FileText, Eye, Plus } from 'lucide-react';
 import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
+import Info, { TEXT_ZEUGNISNOTE } from '../../components/Info';
 
 const TOUR_SCHUELER: TourSchritt[] = [
   { ziel: 'zeugnisnote', titel: 'Voraussichtliche Zeugnisnote', text: 'Aus SoMi-Schnitt und Klausuren, gewichtet wie in den Einstellungen. Der gerundete Wert ist nur ein Vorschlag; die Note entscheidest du.' },
@@ -104,7 +105,7 @@ export default function StudentDetail() {
 
       {data.finalGrade !== null && (
         <div className="mb-6 p-6 bg-stone-800 text-stone-50 rounded-2xl text-center" data-tour="zeugnisnote">
-          <div className="text-xs uppercase tracking-widest text-stone-400 mb-2">Voraussichtliche Zeugnisnote</div>
+          <Info hell className="mb-2 [&>div:first-child]:justify-center" titel={<span className="text-xs uppercase tracking-widest text-stone-400">Voraussichtliche Zeugnisnote</span>}>{TEXT_ZEUGNISNOTE}</Info>
           <div className="text-5xl font-light font-display">{formatGrade(data.finalGrade)}</div>
           <div className="text-xs text-stone-400 mt-1">Vorschlag gerundet: {roundToGrade(data.finalGrade)} · SoMi {settings.somiWeight} % / Klausur {100 - settings.somiWeight} %</div>
           <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-stone-700">

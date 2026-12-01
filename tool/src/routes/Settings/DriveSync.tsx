@@ -8,6 +8,7 @@ import { useStore } from '../../data/store';
 import { normalizeAppData } from '../../data/db';
 import { leseBackup, backupFrage } from '../../data/backup';
 import { tourenZuruecksetzen } from '../../components/Tour';
+import Info, { TEXT_ZEUGNISNOTE } from '../../components/Info';
 import { requestGoogleToken, isTokenValid } from '../../data/auth';
 import { anmelden as onedriveAnmelden, ONEDRIVE_EINGERICHTET } from '../../data/onedriveSync';
 
@@ -113,6 +114,7 @@ export default function DriveSyncSettings() {
         </div>
         ) : (
         <>
+        {ONEDRIVE_EINGERICHTET && (
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
           <div className="flex items-center gap-3 mb-4">
             {onedriveKonto && syncStatus !== 'error' ? <Cloud size={24} className="text-emerald-600" /> : <CloudOff size={24} className="text-stone-400" />}
@@ -152,6 +154,7 @@ export default function DriveSyncSettings() {
             </div>
           )}
         </div>
+        )}
         {!onedriveKonto && (
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
           <div className="flex items-center gap-3 mb-4">
@@ -223,7 +226,7 @@ export default function DriveSyncSettings() {
         )}
 
         <div className="p-5 bg-white/60 rounded-2xl border border-stone-200/60">
-          <div className="text-sm font-medium text-stone-800 mb-1">Zeugnisnote: Gewichtung</div>
+          <Info className="mb-1" titel={<span className="text-sm font-medium text-stone-800">Zeugnisnote: Gewichtung</span>}>{TEXT_ZEUGNISNOTE}</Info>
           <p className="text-xs text-stone-500 mb-3">Anteil der sonstigen Mitarbeit (SoMi) an der Zeugnisnote. Gilt für alle Klassen.</p>
           <input
             type="range" min={0} max={100} step={5}

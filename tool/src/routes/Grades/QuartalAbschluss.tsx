@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Lock, Upload, Copy } from 'lucide-react';
 import Header from '../../components/Header';
+import Info, { TEXT_QUARTAL } from '../../components/Info';
 import { useStore } from '../../data/store';
 import { getCurrentSchoolYear, getCurrentTerm } from './gradeUtils';
 import { SKALA, endeText, imZeitraum, klasseSomi, mitQuartalsnoten, quartalsnote, zeitraumName, zuStufe } from './somi';
@@ -55,7 +56,7 @@ export default function QuartalAbschluss() {
       <Header title={`${name} abschließen`} subtitle={cls.name} onBack={() => navigate(`/grades/${cls.id}?term=${termKey}`)} />
 
       <div className="mb-4 p-4 bg-white/80 rounded-2xl border border-stone-200/60 text-xs text-stone-600 space-y-1">
-        <div>Gezählt werden die SoMi-Noten bis zum Quartalsende: <b className="text-stone-800">{ende ? endeText(ende) : 'noch offen, wird beim Speichern auf jetzt gesetzt'}</b>.</div>
+        <Info titel={<div>Gezählt werden die SoMi-Noten bis zum Quartalsende: <b className="text-stone-800">{ende ? endeText(ende) : 'noch offen, wird beim Speichern auf jetzt gesetzt'}</b>.</div>}>{TEXT_QUARTAL}</Info>
         <div>Der Vorschlag ist die nächste Notenstufe. Du entscheidest je Schüler; gespeichert wird deine Note, nicht der Schnitt.</div>
         {schonAbgeschlossen && <div className="text-amber-800">Dieses Quartal ist schon abgeschlossen. Änderungen überschreiben die gespeicherten Noten.</div>}
       </div>
