@@ -8,8 +8,8 @@ import Tour, { TourKnopf, type TourSchritt } from '../../components/Tour';
 
 const TOUR_SOMI_START: TourSchritt[] = [
   { ziel: 'bezeichnung', titel: 'Wofür ist die Note?', text: 'Zum Beispiel „Mitarbeit“ oder „Test Bruchrechnung“. Die Bezeichnung entscheidet, zu welcher SoMi-Art die Note zählt.' },
-  { ziel: 'arten', titel: 'Deine SoMi-Arten', text: 'Ein Tipp setzt die Bezeichnung passend zu den Arten, die du für diesen Kurs festgelegt hast.' },
-  { ziel: 'beobachtung', titel: 'Beobachtung', text: 'Für einen kurzen Eindruck aus der Stunde: Die Note zählt nur halb.' },
+  { ziel: 'arten', titel: 'Deine SoMi-Arten', text: 'Ein Tipp setzt die Bezeichnung passend zu den Arten, die du für diesen Kurs festgelegt hast. „Referat“ zählt zum Mitarbeitsschnitt; danach wählst du, wer vorgetragen hat.' },
+  { ziel: 'beobachtung', titel: 'Beobachtung', text: 'Für einen einzelnen Eindruck aus der Stunde, z. B. einen Beitrag oder die Gruppenarbeit: Die Note zählt nur halb. Wer Mitarbeit regelmäßig benotet, braucht das meist nicht.' },
   { ziel: 'los', titel: 'Los geht’s', text: 'Danach kommen alle nacheinander, ein Tipp je Note.' },
 ];
 const TOUR_KLAUSUR_START: TourSchritt[] = [
@@ -40,12 +40,18 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
   const [entered, setEntered] = useState<Record<string, number>>({});
   const [customGrade, setCustomGrade] = useState('');
   const [beobachtung, setBeobachtung] = useState(false);
+  const [vortragende, setVortragende] = useState<string[]>([]);
 
   if (!cls) { navigate(`/grades/${classId}`); return null; }
 
   const isExam = type === 'exam';
   const termKey = searchParams.get('term') ?? `${getCurrentSchoolYear()}-${getCurrentTerm()}`;
-  const students = cls.students;
+  // Referat (seit 2026-12-01): eigener Punkt beim SoMi-Tag, zählt zur Mitarbeit („Mitarbeit (Referat)“),
+  // es sei denn, der Kurs hat eine eigene SoMi-Art „Referat“. Bewertet werden nur die Vortragenden.
+  const eigeneReferatArt = (cls.somiArten ?? []).some((a) => a.name.toLowerCase() === 'referat');
+  const referatLabel = eigeneReferatArt ? 'Referat' : 'Mitarbeit (Referat)';
+  const istReferat = !isExam && label.trim() === referatLabel;
+  const students = istReferat ? cls.students.filter((s) => vortragende.includes(s.id)) : cls.students;
   const currentStudent = students[currentIndex];
   const isLast = currentIndex === students.length - 1;
   const progress = students.length > 0 ? ((currentIndex + 1) / students.length) * 100 : 0;
@@ -125,28 +131,55 @@ export default function QuickEntryWizard({ type }: QuickEntryWizardProps) {
           <p className="text-xs text-stone-500 mt-3">
             {isExam
               ? 'Schüler die gefehlt haben einfach überspringen'
-              : `Wird für alle ${students.length} Schüler verwendet`}
+              : istReferat ? 'Bewertet werden nur die ausgewählten.' : `Wird für alle ${students.length} Schüler verwendet`}
           </p>
-          {!isExam && cls.somiArten && cls.somiArten.length > 0 && (
+          {!isExam && (
             <div className="flex flex-wrap gap-2 mt-3" data-tour="arten">
-              {cls.somiArten.map((a) => (
+              {(cls.somiArten ?? []).filter((a) => a.name.toLowerCase() !== 'referat').map((a) => (
                 <button key={a.name} type="button" onClick={() => setLabel(a.name)}
                   className={`px-3 py-1.5 rounded-full text-sm border min-h-[36px] ${label.trim() === a.name ? 'bg-stone-800 text-stone-50 border-stone-800' : 'bg-white text-stone-600 border-stone-300'}`}>
                   {a.name}
                 </button>
               ))}
+              <button type="button" onClick={() => { setLabel(referatLabel); setBeobachtung(false); }}
+                className={`px-3 py-1.5 rounded-full text-sm border min-h-[36px] ${istReferat ? 'bg-stone-800 text-stone-50 border-stone-800' : 'bg-white text-stone-600 border-stone-300'}`}>
+                Referat
+              </button>
             </div>
           )}
-          {!isExam && (
-            <label className="flex items-center gap-3 mt-4 text-sm text-stone-700 min-h-[44px]" data-tour="beobachtung">
-              <input type="checkbox" checked={beobachtung} onChange={(e) => setBeobachtung(e.target.checked)} className="w-5 h-5" />
-              <span>Beobachtung aus dem Unterricht <span className="text-stone-500">(zählt halb)</span></span>
+          {istReferat && (
+            <div className="mt-4">
+              <div className="text-xs text-stone-500 mb-2">
+                {eigeneReferatArt ? 'Zählt zur SoMi-Art „Referat“.'
+                  : (cls.somiArten ?? []).length && !(cls.somiArten ?? []).some((x) => x.name.toLowerCase() === 'mitarbeit')
+                    ? 'Zählt im SoMi-Schnitt mit (dieser Kurs hat keine Art „Mitarbeit“).' : 'Zählt zum Mitarbeitsschnitt.'} Wer hat vorgetragen?
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {cls.students.map((st) => {
+                  const an = vortragende.includes(st.id);
+                  return (
+                    <button key={st.id} type="button" aria-pressed={an}
+                      onClick={() => setVortragende(an ? vortragende.filter((x) => x !== st.id) : [...vortragende, st.id])}
+                      className={`px-3 py-1.5 rounded-full text-sm border min-h-[36px] ${an ? 'bg-stone-800 text-stone-50 border-stone-800' : 'bg-white text-stone-600 border-stone-300'}`}>
+                      {st.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {!isExam && !istReferat && (
+            <label className="flex items-start gap-3 mt-4 text-sm text-stone-700 min-h-[44px]" data-tour="beobachtung">
+              <input type="checkbox" checked={beobachtung} onChange={(e) => setBeobachtung(e.target.checked)} className="w-5 h-5 mt-0.5 flex-shrink-0" />
+              <span>Beobachtung aus dem Unterricht <span className="text-stone-500">(zählt halb)</span>
+                <span className="block text-xs text-stone-500 mt-0.5">Für einen einzelnen Eindruck, z. B. einen Beitrag, die Heftführung oder
+                  die Arbeit in der Gruppe. Wer die Mitarbeit regelmäßig benotet, braucht das meist nicht.</span></span>
             </label>
           )}
         </div>
         <button
           onClick={() => setStep('grading')} data-tour="los"
-          disabled={!label.trim()}
+          disabled={!label.trim() || (istReferat && !vortragende.length)}
           className="w-full py-3 bg-stone-800 text-stone-50 rounded-2xl font-medium text-sm disabled:opacity-40 min-h-[52px]"
         >
           Los geht's →
