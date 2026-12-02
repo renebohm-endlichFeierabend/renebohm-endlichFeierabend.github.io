@@ -17,7 +17,7 @@ const TOUR_WU_ANMELDEN: TourSchritt[] = [
 ];
 const TOUR_WU_KURSE: TourSchritt[] = [
   { ziel: 'wu-kurse', titel: 'Deine Kurse', text: 'Das ist dein Unterricht laut WebUntis. Alles, was noch nicht im Notenbuch ist, ist vorgewählt. Nimm heraus, was du nicht brauchst.' },
-  { ziel: 'wu-uebernehmen', titel: 'Übernehmen', text: 'Je Kurs entsteht eine Klasse mit Schülerliste. Klassenarbeiten aus WebUntis landen unter „Klassenarbeiten“, vorhandene KA-Noten und SoMi-Quartalsnoten kommen mit.' },
+  { ziel: 'wu-uebernehmen', titel: 'Übernehmen', text: 'Je Kurs entsteht eine Klasse mit Schülerliste. Klassenarbeiten aus WebUntis landen unter „Klassenarbeiten“, vorhandene Noten kommen mit: Klassenarbeiten und Klausuren als KA-Note, Tests, Referate usw. als SoMi-Note, dazu die SoMi-Quartalsnoten.' },
   { ziel: 'wu-abgleich', titel: 'Später abgleichen', text: 'Kommt jemand neu in einen Kurs, gleichst du hier eine vorhandene Klasse mit WebUntis ab. Es wird nie jemand gelöscht.' },
 ];
 
@@ -42,7 +42,7 @@ function notenwert(note: string): number | null {
   return Number.isFinite(z) && z >= 1 && z <= 6 ? z : null;
 }
 
-interface Ergebnis { name: string; schueler: number; arbeiten: number; noten: number; quartal: number; fehler?: string }
+interface Ergebnis { name: string; schueler: number; arbeiten: number; noten: number; somi: number; quartal: number; fehler?: string }
 
 export default function WebUntisKlassen() {
   const navigate = useNavigate();
@@ -93,7 +93,7 @@ export default function WebUntisKlassen() {
         const klasse: Class = { id: `${Date.now()}-${k.lsId}`, name, students, createdAt: Date.now() };
 
         // Prüfungen und vorhandene Noten (eine Klasse ohne Schüler hat keine Matrix: dann eben ohne)
-        let arbeiten = 0, noten = 0, quartal = 0;
+        let arbeiten = 0, noten = 0, somi = 0, quartal = 0;
         try {
           const m = await wuMatrix<WuMatrix>(k.lsId);
           for (const p of m.pruefungen.filter((x) => x.datum)) {
@@ -142,6 +142,20 @@ export default function WebUntisKlassen() {
               quartal++;
             }
           }
+          // Alle übrigen Noten (seit 2026-12-02): frei eingetragene Klausuren der Oberstufe (Notenart
+          // „1. Klausur“ ohne angelegte Prüfung) als KA-Note, alles andere (Test, Referat …) als SoMi-Note.
+          for (const zeile of m.schueler) {
+            const st = idZuSchueler.get(zeile.id);
+            if (!st) continue;
+            for (const n of zeile.noten) {
+              if (n.examId || /somi\D*[1-4]/i.test(n.art) || !n.datum) continue;
+              const wert = notenwert(n.note);
+              if (wert == null) continue;
+              const g: Grade = { id: neueId(), value: wert, label: n.art, date: n.datum, termKey: termKeyFuer(n.datum) };
+              if (/klausur|klassenarbeit/i.test(n.art)) { st.examGrades.push(g); noten++; }
+              else { st.somiGrades.push(g); somi++; }
+            }
+          }
           for (const [tk, z] of enden) {
             const haeufigstes = [...z.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0][0];
             klasse.quartalsende = { ...(klasse.quartalsende ?? {}), [tk]: haeufigstes };
@@ -149,9 +163,9 @@ export default function WebUntisKlassen() {
         } catch { /* ohne Prüfungen weiter */ }
         neueKlassen.push(klasse);
         kursMerken(klasse.id, k.lsId);
-        bericht.push({ name, schueler: students.length, arbeiten, noten, quartal });
+        bericht.push({ name, schueler: students.length, arbeiten, noten, somi, quartal });
       } catch (e) {
-        bericht.push({ name, schueler: 0, arbeiten: 0, noten: 0, quartal: 0, fehler: String((e as Error).message || e) });
+        bericht.push({ name, schueler: 0, arbeiten: 0, noten: 0, somi: 0, quartal: 0, fehler: String((e as Error).message || e) });
       }
     }
     await saveData({
@@ -178,7 +192,7 @@ export default function WebUntisKlassen() {
               <div className="font-medium text-stone-800">{e.name}</div>
               <div className={`text-xs ${e.fehler ? 'text-red-600' : 'text-stone-500'}`}>
                 {e.fehler ? `Nicht übernommen: ${e.fehler}`
-                  : `${e.schueler} Schülerinnen und Schüler · ${e.arbeiten} Klassenarbeit${e.arbeiten === 1 ? '' : 'en'}${e.noten ? ` · ${e.noten} KA-Note${e.noten === 1 ? '' : 'n'}` : ''}${e.quartal ? ` · ${e.quartal} SoMi-Quartalsnote${e.quartal === 1 ? '' : 'n'}` : ''}`}
+                  : `${e.schueler} Schülerinnen und Schüler · ${e.arbeiten} Klassenarbeit${e.arbeiten === 1 ? '' : 'en'}${e.noten ? ` · ${e.noten} KA-Note${e.noten === 1 ? '' : 'n'}` : ''}${e.somi ? ` · ${e.somi} SoMi-Note${e.somi === 1 ? '' : 'n'}` : ''}${e.quartal ? ` · ${e.quartal} SoMi-Quartalsnote${e.quartal === 1 ? '' : 'n'}` : ''}`}
               </div>
             </li>
           ))}
@@ -201,7 +215,7 @@ export default function WebUntisKlassen() {
       {!angemeldet && (
         <>
           <p className="text-sm text-stone-600 mb-3">Melde dich mit deinem WebUntis-Konto an. Danach wählst du, welche deiner Kurse ins Notenbuch kommen.
-            Schülerlisten, die in WebUntis eingetragenen Klassenarbeiten und die SoMi-Quartalsnoten werden mit übernommen.</p>
+            Schülerlisten, Klassenarbeiten und alle in WebUntis eingetragenen Noten werden mit übernommen.</p>
           <div data-tour="wu-anmeldung"><WebUntisAnmeldung onFertig={() => setAngemeldet(true)} /></div>
         </>
       )}
