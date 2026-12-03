@@ -11,7 +11,7 @@ import type { AppData } from '../types';
 // Refresh-Tokens für Single-Page-Apps gelten bei Microsoft höchstens 24 Stunden. Danach wird
 // einmal still (prompt=none) neu angemeldet; klappt das nicht, zeigt die App „Neu anmelden“.
 
-export const ONEDRIVE_CLIENT_ID = 'ONEDRIVE_CLIENT_ID_FEHLT';
+export const ONEDRIVE_CLIENT_ID = '1c5f1da4-1fb8-46b1-a079-b6629589a1d3';   // App-Registrierung „Feierabend-Notenbuch“ im LFSM-Tenant (03.12.2026)
 const TENANT = 'lfsm.de';
 const AUTHORITY = `https://login.microsoftonline.com/${TENANT}/oauth2/v2.0`;
 const SCOPE = 'openid profile offline_access Files.ReadWrite';
