@@ -259,7 +259,10 @@ async function onedriveAbgleich(get: Get, set: Set, versuch = 0): Promise<void> 
         throw new Error('OneDrive-Datei wurde gleichzeitig geändert');
       }
     }
-    set({ syncStatus: 'idle', pendingSync: false, onedriveHinweis: '' });
+    const leerBeideSeiten = !remote && !hatInhalt(lokal);
+    set({ syncStatus: 'idle', pendingSync: false,
+          onedriveHinweis: leerBeideSeiten ? `Im OneDrive von ${get().onedriveKonto ?? 'diesem Konto'} liegt noch kein Notenbuch. `
+            + 'Auf dem anderen Gerät zuerst unter Einstellungen „Mit OneDrive verbinden“.' : '' });
   } catch (e) {
     if (e instanceof AnmeldungNoetig) {
       if (await stillErneuern()) return;          // kurze Weiterleitung zur Microsoft-Anmeldung

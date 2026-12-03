@@ -36,8 +36,10 @@ function Karte({ icon, titel, text, onClick, empfohlen }: {
 
 export default function Willkommen() {
   const navigate = useNavigate();
-  const { settings, setSettings, classes, saveData } = useStore();
-  const [schritt, setSchritt] = useState<Schritt>(settings.lehrerName ? 'wahl' : 'name');
+  const { settings, setSettings, classes, saveData, onedriveKonto, onedriveHinweis, syncStatus, syncNow } = useStore();
+  // Kommt die Seite von der Microsoft-Anmeldung zurück (Konto oder Meldung da), gleich beim Schritt „anderes Gerät“ bleiben.
+  const [schritt, setSchritt] = useState<Schritt>(
+    onedriveKonto || onedriveHinweis ? 'geraet' : settings.lehrerName ? 'wahl' : 'name');
   const [name, setName] = useState(settings.lehrerName ?? '');
   const [klasse, setKlasse] = useState('');
   const [namenText, setNamenText] = useState('');
@@ -122,6 +124,17 @@ export default function Willkommen() {
         {zurueck('wahl')}
         <h1 className="text-2xl font-light text-stone-800 font-display mb-2">Daten von einem anderen Gerät</h1>
         <p className="text-sm text-stone-600 mb-4">Du nutzt das Notenbuch schon woanders? Hol dir den Stand hierher.</p>
+        {(onedriveKonto || onedriveHinweis) && (
+          <div className="mb-4 p-3 rounded-xl border border-stone-200 bg-white text-sm" role="status">
+            {onedriveKonto && <p className="text-stone-700">Mit OneDrive verbunden als <b>{onedriveKonto}</b>.
+              {syncStatus === 'syncing' ? ' Hole den Stand …' : ''}</p>}
+            {onedriveHinweis && onedriveHinweis !== 'anmelden' && <p className="text-red-600 mt-1">{onedriveHinweis}</p>}
+            {onedriveHinweis === 'anmelden' && <p className="text-red-600 mt-1">Die Anmeldung ist abgelaufen. Bitte noch einmal verbinden.</p>}
+            {onedriveKonto && syncStatus !== 'syncing' && (
+              <button onClick={() => syncNow()} className="mt-2 text-sm text-stone-700 underline min-h-[44px]">Noch einmal versuchen</button>
+            )}
+          </div>
+        )}
         <div className="space-y-3">
           {ONEDRIVE_EINGERICHTET && (
             <Karte icon={<Cloud size={22} className="text-stone-700" />} titel="Mit OneDrive verbinden"
