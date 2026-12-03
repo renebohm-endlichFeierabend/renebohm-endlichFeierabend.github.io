@@ -627,6 +627,7 @@ def test_paket_einschreiben_erstatten_und_liste(shop, monkeypatch):
     assert "Anrechnung" in d["kaufbar"][0]["hinweis"]
     seite = shop.c.get("/api/kauf/bestellen?produkt=paket-alle-5").text
     assert "Sie sparen 33,00 €" in seite and "Unterricht planen" in seite and "allen Kursen des Pakets" in seite
+    assert "einzeln vielleicht günstiger" in seite and '<a href="/kurse/">Alle Kurse einzeln ansehen</a>' in seite
 
 
 def test_altes_paket_verborgen_aber_aktiv(shop):

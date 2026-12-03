@@ -912,7 +912,8 @@ def bestellseite(key: str, p: dict, fehler: str = "", status: int = 200):
         alle = konfig()["produkte"]
         paket = ("<ul>" + "".join(f"<li>{e(alle[k]['titel'])} ({e(euro(alle[k]['preis_cent']))} einzeln)</li>"
                                   for k in p["enthaelt"]) + "</ul>"
-                 + f"<p><strong>Sie sparen {e(euro(ersparnis_cent(p)))}.</strong> {e(p.get('paket_hinweis', ''))}</p>")
+                 + f"<p><strong>Sie sparen {e(euro(ersparnis_cent(p)))}.</strong> {e(p.get('paket_hinweis', ''))}"
+                 + ' <a href="/kurse/">Alle Kurse einzeln ansehen</a></p>')
     laufzeit = (f"Das Abo verlängert sich jeden {e(p['intervall'])} automatisch und ist jederzeit zum Ende des "
                 f"laufenden Abrechnungszeitraums kündbar.") if abo else ("Einmalige Zahlung, dauerhafter Zugang zu allen Kursen des Pakets." if p.get("enthaelt") else "Einmalige Zahlung, dauerhafter Zugang zum Kurs.")
     inhalt = f"""<style>.kauf{{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
