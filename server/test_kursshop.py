@@ -494,9 +494,10 @@ def test_kursseite_passt_zur_konfiguration(shop):
 def test_produktliste_und_frei_schalter(shop, monkeypatch):
     d = shop.c.get("/api/kauf/produkte").json()
     # Paket zuerst, paket-alle-3 und Abo ausgeblendet
-    assert [p["produkt"] for p in d["kaufbar"]] == ["paket-alle-4", "moodle-kurse-mit-ki", "differenzieren-mit-ki",
-                                                    "elternbriefe-einfache-sprache", "klausuren-mit-ki"]
-    assert d["kaufbar"][0]["ersparnis"] == "24 €" and d["kaufbar"][0]["preis"] == "45,00 €"
+    assert [p["produkt"] for p in d["kaufbar"]] == ["paket-alle-5", "moodle-kurse-mit-ki", "differenzieren-mit-ki",
+                                                    "elternbriefe-einfache-sprache", "klausuren-mit-ki",
+                                                    "unterricht-planen-mit-ki"]
+    assert d["kaufbar"][0]["ersparnis"] == "33 €" and d["kaufbar"][0]["preis"] == "55,00 €"
     assert not any(p["platzhalter"] for p in d["kaufbar"])
     assert d["kostenlos"] == [] and d["buchung_offen"] is True
     monkeypatch.setenv("KURSSHOP_FREI_AKTIV", "1")
@@ -599,34 +600,33 @@ def test_moodle_http(monkeypatch):
         kursshop.moodle_aufruf("core_webservice_get_site_info")  # Server ist weg
 
 
-# --------------------------------------------------------------------------- Paket „Alle 4 Kurse“ (bohm 28.11.2026, vorher „Alle 3“)
+# --------------------------------------------------------------------------- Paket „Alle 5 Kurse“ (bohm 03.12.2026, vorher „Alle 4“/„Alle 3“)
 
 def test_paket_einschreiben_erstatten_und_liste(shop, monkeypatch):
     import kursshop
-    for k in ("STRIPE_PRICE_PAKET_ALLE_4", "STRIPE_PRICE_KURS_DIFFERENZIEREN", "STRIPE_PRICE_KURS_ELTERNBRIEFE",
-              "STRIPE_PRICE_KURS_KLAUSUREN"):
+    for k in ("STRIPE_PRICE_PAKET_ALLE_5", "STRIPE_PRICE_KURS_DIFFERENZIEREN", "STRIPE_PRICE_KURS_ELTERNBRIEFE",
+              "STRIPE_PRICE_KURS_KLAUSUREN", "STRIPE_PRICE_KURS_UNTERRICHT_PLANEN"):
         monkeypatch.setenv(k, "price_einzel")
-    p = kursshop.produkte()["paket-alle-4"]
-    assert kursshop.kurs_ids(p) == [31, 36, 37, 39] and kursshop.ersparnis_cent(p) == 2900 + 1200 + 900 + 1900 - 4500
-    # Kauf wie aus einem Checkout (Paket ist noch ausgeblendet)
+    p = kursshop.produkte()["paket-alle-5"]
+    assert kursshop.kurs_ids(p) == [31, 36, 37, 39, 43]
+    assert kursshop.ersparnis_cent(p) == 2900 + 1200 + 900 + 1900 + 1900 - 5500 == 3300
     nr, t = kursshop.neue_bestellnr(), int(time.time())
-    daten = kursshop.checkout_daten(nr, "paket-alle-4", p, "price_einzel", t)
+    daten = kursshop.checkout_daten(nr, "paket-alle-5", p, "price_einzel", t)
     assert senden(shop, checkout_event(nr, daten, eid="evt_paket")).json()["ergebnis"] == "freigeschaltet"
     (u,) = shop.moodle.users.values()
-    assert shop.moodle.enrol == {(u["id"], 31), (u["id"], 36), (u["id"], 37), (u["id"], 39)}
+    assert shop.moodle.enrol == {(u["id"], k) for k in (31, 36, 37, 39, 43)}
     (kunde,) = shop.kunde()
-    assert all(f"course/view.php?id={k}" in kunde[2] for k in (31, 36, 37, 39)) and "Paket" in kunde[2]
-    # Erstattung trägt aus allen vier aus
-    ch = {"id": "ch_9", "payment_intent": "pi_1", "refunded": True, "amount_refunded": 4500}
+    assert all(f"course/view.php?id={k}" in kunde[2] for k in (31, 36, 37, 39, 43)) and "Paket" in kunde[2]
+    # Erstattung trägt aus allen fünf aus
+    ch = {"id": "ch_9", "payment_intent": "pi_1", "refunded": True, "amount_refunded": 5500}
     r = senden(shop, {"id": "evt_r", "type": "charge.refunded", "data": {"object": ch}}).json()["ergebnis"]
     assert "allen Kursen" in r and shop.moodle.enrol == set()
     # Sichtbar: steht vor den Einzelkursen, mit Ersparnis und Hinweis
-    monkeypatch.setitem(kursshop.konfig()["produkte"]["paket-alle-4"], "sichtbar", True)
     d = shop.c.get("/api/kauf/produkte").json()
-    assert d["kaufbar"][0]["produkt"] == "paket-alle-4" and d["kaufbar"][0]["ersparnis"] == "24 €"
+    assert d["kaufbar"][0]["produkt"] == "paket-alle-5" and d["kaufbar"][0]["ersparnis"] == "33 €"
     assert "Anrechnung" in d["kaufbar"][0]["hinweis"]
-    seite = shop.c.get("/api/kauf/bestellen?produkt=paket-alle-4").text
-    assert "Sie sparen 24,00 €" in seite and "Klausuren" in seite and "Elternbriefe" in seite and "allen Kursen des Pakets" in seite
+    seite = shop.c.get("/api/kauf/bestellen?produkt=paket-alle-5").text
+    assert "Sie sparen 33,00 €" in seite and "Unterricht planen" in seite and "allen Kursen des Pakets" in seite
 
 
 def test_altes_paket_verborgen_aber_aktiv(shop):
@@ -634,6 +634,9 @@ def test_altes_paket_verborgen_aber_aktiv(shop):
     p = kursshop.konfig()["produkte"]["paket-alle-3"]
     assert p.get("sichtbar") is False and "paket-alle-3" in kursshop.produkte() and "paket-alle-3" not in kursshop.kaufbar()
     assert kursshop.produkte()["klausuren-mit-ki"]["moodle_kurs_id"] == 39
+    p4 = kursshop.konfig()["produkte"]["paket-alle-4"]
+    assert p4.get("sichtbar") is False and "paket-alle-4" in kursshop.produkte() and "paket-alle-4" not in kursshop.kaufbar()
+    assert kursshop.produkte()["unterricht-planen-mit-ki"]["moodle_kurs_id"] == 43
 
 
 # --------------------------------------------------------------------------- Doppelkauf, Admin-Adresse (Testkauf 01.12.2026)
