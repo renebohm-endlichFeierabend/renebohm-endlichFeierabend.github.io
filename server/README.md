@@ -129,7 +129,7 @@ Die Vorlage `deploy/website.env.vorlage` enthält alle neuen Zeilen; eine besteh
 |---|---|
 | `STRIPE_SECRET_KEY` | zuerst der **Test**-Schlüssel `sk_test_…` (besser: eingeschränkter Schlüssel `rk_test_…` mit Schreibrecht auf Checkout Sessions und Subscriptions, Leserecht auf Prices und Charges) |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` des Webhook-Endpunkts (von bohm aus dem Dashboard) |
-| `STRIPE_PRICE_MOODLE_KURSE_MIT_KI`, `STRIPE_PRICE_KURS_DIFFERENZIEREN`, `STRIPE_PRICE_KURS_ELTERNBRIEFE`, `STRIPE_PRICE_PAKET_ALLE_3`, `STRIPE_PRICE_PAKET_ALLE_4`, `STRIPE_PRICE_KURS_KLAUSUREN` (`STRIPE_PRICE_ABO_ALLE_KURSE` erst, wenn das Abo sichtbar wird) | Preis-IDs `price_…` |
+| `STRIPE_PRICE_MOODLE_KURSE_MIT_KI`, `STRIPE_PRICE_KURS_DIFFERENZIEREN`, `STRIPE_PRICE_KURS_ELTERNBRIEFE`, `STRIPE_PRICE_PAKET_ALLE_3`, `STRIPE_PRICE_PAKET_ALLE_4`, `STRIPE_PRICE_PAKET_ALLE_5`, `STRIPE_PRICE_KURS_KLAUSUREN`, `STRIPE_PRICE_KURS_UNTERRICHT_PLANEN` (`STRIPE_PRICE_ABO_ALLE_KURSE` erst, wenn das Abo sichtbar wird) | Preis-IDs `price_…` |
 | `MOODLE_KURSSHOP_TOKEN` | aus `/var/lib/moodle-kursbau/.kursshop-token` |
 | `MOODLE_ABO_KOHORTE_ID` | `1` (ID der Kohorte `abo-alle-kurse` laut root; zum Entfernen nötig, `core_cohort_delete_cohort_members` will die ID) |
 | `KURSSHOP_ADMIN_MAIL` | Adresse von bohm für Meldungen |
@@ -261,3 +261,8 @@ Kurse abgenommen sind: dann `sichtbar: true` und den statischen Rückfall in `ku
 (`paket-alle-3`: sichtbar false, bleibt aktiv, damit Webhooks und Erstattungen alter Käufe funktionieren).
 Klausurkurs einzeln 19 € (`klausuren-mit-ki`, Moodle 39). „Moodle-Kurse mit KI“ schreibt in den Produktkurs 31 ein
 (nicht 32 = Testkurs der Kurswerkstatt); der Shop öffnet erst mit KURSSHOP_AKTIV und Stripe live.
+
+**Seit 03.12.2026 (bohm):** Kurs „Unterricht planen mit KI“ einzeln 19 € (`unterricht-planen-mit-ki`, Moodle 43,
+`STRIPE_PRICE_KURS_UNTERRICHT_PLANEN`). Paket „Alle 5 Kurse“ für 55 € (`paket-alle-5`, Moodle 31, 36, 37, 39, 43,
+`STRIPE_PRICE_PAKET_ALLE_5`, Ersparnis 33 €) ersetzt „Alle 4 Kurse“ (`paket-alle-4`: sichtbar false, bleibt aktiv für
+Webhooks und Erstattungen alter Käufe).
