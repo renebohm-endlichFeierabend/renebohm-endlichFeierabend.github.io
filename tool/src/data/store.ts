@@ -259,9 +259,9 @@ async function onedriveAbgleich(get: Get, set: Set, versuch = 0): Promise<void> 
         throw new Error('OneDrive-Datei wurde gleichzeitig geändert');
       }
     }
-    const leerBeideSeiten = !remote && !hatInhalt(lokal);
+    const leerBeideSeiten = !hatInhalt(lokal) && (!remote || !hatInhalt(remote.daten));   // auch: Datei da, aber ohne Klassen
     set({ syncStatus: 'idle', pendingSync: false,
-          onedriveHinweis: leerBeideSeiten ? `Im OneDrive von ${get().onedriveKonto ?? 'diesem Konto'} liegt noch kein Notenbuch. `
+          onedriveHinweis: leerBeideSeiten ? `Im OneDrive von ${get().onedriveKonto ?? 'diesem Konto'} liegt noch kein Notenbuch mit Klassen. `
             + 'Auf dem anderen Gerät zuerst unter Einstellungen „Mit OneDrive verbinden“.' : '' });
   } catch (e) {
     if (e instanceof AnmeldungNoetig) {
