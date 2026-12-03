@@ -16,7 +16,7 @@
         "klausuren-mit-ki",
         "unterricht-planen-mit-ki"
       ],
-      "paket_hinweis": "Sie haben schon einen der Kurse? Das Paket kostet trotzdem 55 €, eine Anrechnung gibt es derzeit nicht.",
+      "paket_hinweis": "Sie haben schon Kurse aus dem Paket? Dann sind die fehlenden Kurse einzeln vielleicht günstiger. Eine Anrechnung gibt es derzeit nicht.",
       "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_5"
     },
     "paket-alle-4": {
