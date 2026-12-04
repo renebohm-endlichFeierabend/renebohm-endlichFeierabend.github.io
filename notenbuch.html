@@ -12,7 +12,8 @@
   .page-hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;
     background:radial-gradient(circle,rgba(206,138,44,.24),transparent 62%);}
   .page-hero .container{position:relative;z-index:1;max-width:860px;}
-  .page-hero h1{color:#fff;hyphens:auto;overflow-wrap:break-word;} .page-hero h1 em{color:#fff;background-image:linear-gradient(var(--amber),var(--amber));
+  .page-hero h1{color:#fff;hyphens:manual;overflow-wrap:break-word;}
+  @media (max-width:520px){.page-hero h1{font-size:clamp(1.9rem,8.4vw,2.6rem);}} .page-hero h1 em{color:#fff;background-image:linear-gradient(var(--amber),var(--amber));
     background-repeat:no-repeat;background-position:0 92%;background-size:100% .1em;}
   .page-hero .lead{color:var(--on-dark-soft);margin:20px 0 32px;max-width:680px;}
   .vorteile .card h3{font-size:21px;margin-bottom:8px;} .vorteile .card p{color:var(--text-soft);font-size:16px;margin:0;}
