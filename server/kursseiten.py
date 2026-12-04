@@ -87,7 +87,7 @@ def _rahmen() -> tuple[str, str]:
 
 STIL = """
   .page-hero{background:linear-gradient(160deg,#0B2240,#0D3A6B);color:var(--on-dark);padding:72px 0 64px;}
-  .page-hero h1{color:#fff;} .page-hero .lead{color:var(--on-dark-soft);margin:18px 0 26px;max-width:680px;}
+  .page-hero h1{color:#fff;hyphens:auto;overflow-wrap:break-word;} .page-hero .lead{color:var(--on-dark-soft);margin:18px 0 26px;max-width:680px;}
   .page-hero .fakten{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;}
   .page-hero .fakten span{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-size:15px;}
   .ziel{background:var(--gruen-tint);border:1px solid #C9E3D2;border-radius:var(--r-lg);padding:26px 30px;}

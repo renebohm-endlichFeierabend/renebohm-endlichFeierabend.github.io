@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feierabend-Notenbuch · Endlich Feierabend</title>
+<meta name="description" content="Das kostenlose Notenbuch für Lehrkräfte: Noten, SoMi und Klassenarbeiten erfassen und in wenigen Schritten in WebUntis eintragen. Die Noten bleiben in Ihrem Browser.">
+<link rel="icon" href="/assets/logo-mark.svg">
+<link rel="stylesheet" href="/assets/ef.css">
+<style>
+  .page-hero{background:linear-gradient(160deg,#0B2240,#0D3A6B);color:var(--on-dark);padding:88px 0 80px;position:relative;overflow:hidden;}
+  .page-hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle,rgba(206,138,44,.24),transparent 62%);}
+  .page-hero .container{position:relative;z-index:1;max-width:860px;}
+  .page-hero h1{color:#fff;hyphens:auto;overflow-wrap:break-word;} .page-hero h1 em{color:#fff;background-image:linear-gradient(var(--amber),var(--amber));
+    background-repeat:no-repeat;background-position:0 92%;background-size:100% .1em;}
+  .page-hero .lead{color:var(--on-dark-soft);margin:20px 0 32px;max-width:680px;}
+  .vorteile .card h3{font-size:21px;margin-bottom:8px;} .vorteile .card p{color:var(--text-soft);font-size:16px;margin:0;}
+  .bilder{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start;}
+  .bilder figure{margin:0;} .bilder img{width:100%;height:auto;border-radius:22px;border:1px solid #E7DFCF;
+    box-shadow:0 12px 32px rgba(11,34,64,.10);display:block;}
+  .bilder figcaption{font-size:14.5px;color:var(--text-soft);margin-top:10px;}
+  .schritte{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:820px;}
+  .schritte li{counter-increment:s;position:relative;padding:18px 22px 18px 66px;background:#fff;border:1px solid #E7DFCF;border-radius:var(--r-lg);}
+  .schritte li::before{content:counter(s);position:absolute;left:20px;top:18px;width:32px;height:32px;border-radius:50%;
+    background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .schritte h3{font-size:19px;margin:0 0 4px;} .schritte p{margin:0;color:var(--text-soft);font-size:15.5px;}
+  .ehrlich{margin-top:22px;font-size:15px;color:var(--text-soft);max-width:820px;}
+  .schutz{background:var(--gruen-tint);border:1px solid #C9E3D2;border-radius:var(--r-lg);padding:28px 32px;max-width:860px;}
+  .schutz h2{color:var(--gruen-deep);font-size:26px;margin-bottom:10px;} .schutz p,.schutz li{color:#2C5A3E;font-size:16px;}
+  .schutz a{color:var(--gruen-deep);font-weight:600;}
+  @media (max-width:860px){.bilder{grid-template-columns:1fr;max-width:420px;margin:0 auto;}}
+  @media (max-width:680px){.page-hero{padding:64px 0 60px;} .schutz{padding:24px 22px;} .schritte li{padding:16px 18px 16px 60px;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<nav class="ef-nav">
+  <div class="ef-nav__in">
+    <a href="/index.html" class="ef-logo">
+      <img src="/assets/logo-mark.svg" alt="">
+      <span class="ef-logo__wm">endlich feierabend<small>KI für Lehrkräfte</small></span>
+    </a>
+    <ul class="ef-nav__menu" id="nav">
+      <li><a href="/index.html">Start</a></li>
+      <li><a href="/workshops.html">Workshops</a></li>
+      <li><a href="/erstgespraech.html">Schulleitungen</a></li>
+      <li><a href="/kurse/">Kurse</a></li>
+      <li><a href="/notenbuch.html" class="active">Notenbuch</a></li>
+      <li><a href="/ueber-mich.html">Über mich</a></li>
+    </ul>
+    <div class="ef-nav__right">
+      <a href="/ki-kickstart.html" class="btn btn--primary">KI-Kickstart</a>
+      <button class="ef-burger" id="burger" aria-label="Menü"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="eyebrow on-dark">Kostenlos für Lehrkräfte</div>
+    <h1>Feierabend-Notenbuch: Noten erfassen. <em>WebUntis übernimmt den Rest.</em></h1>
+    <p class="lead">Kostenlos für Lehrkräfte. Noten, SoMi, Klassenarbeiten – und am Ende tragen Sie die Noten in wenigen Schritten in WebUntis ein.</p>
+    <a href="https://notenbuch.endlich-feierabend-ki.de" class="btn btn--primary btn--lg">Notenbuch öffnen <svg><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-3 vorteile">
+      <div class="card"><h3>Direkt nach WebUntis</h3><p>Kurse und Schülerliste übernehmen, Noten mit Vorschau eintragen, danach Kontrolle an der Notenmatrix.</p></div>
+      <div class="card"><h3>Ihre Noten bleiben bei Ihnen</h3><p>Alles liegt in Ihrem Browser, nicht auf unserem Server. Das WebUntis-Passwort läuft nur durch und wird nirgends gespeichert.</p></div>
+      <div class="card"><h3>Wie eine App</h3><p>Auf Handy, Tablet und Rechner installierbar, Sicherung als Datei.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper2">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">So sieht es aus</div><h2>Klasse, Anmeldung, Vorschau</h2>
+      <p class="lead">Alle Bilder mit einer Beispielklasse und erfundenen Namen.</p></div>
+    <div class="bilder">
+      <figure><img src="/assets/notenbuch/klasse.png" width="780" height="1688" loading="lazy" alt="Notenbuch am Handy: Beispielklasse 7b mit Knöpfen für SoMi-Tag, Klausur, Quartal, Zeugnisnoten, Statistik und „Nach WebUntis“, darunter Schüler mit SoMi-Schnitt und Notenvorschlag"><figcaption>Die Klasse: SoMi, Klausuren, Quartal und Zeugnisnoten an einem Ort.</figcaption></figure>
+      <figure><img src="/assets/notenbuch/webuntis-anmeldung.png" width="780" height="1300" loading="lazy" alt="Anmeldung bei WebUntis im Notenbuch: Felder für die WebUntis-Adresse der Schule, den Schulnamen, Benutzername und Passwort, darunter der Hinweis, dass nichts gespeichert wird"><figcaption>Einmal je Sitzung anmelden, mit der WebUntis-Adresse Ihrer Schule.</figcaption></figure>
+      <figure><img src="/assets/notenbuch/webuntis-vorschau.png" width="780" height="1688" loading="lazy" alt="Vorschau vor dem Eintragen: WebUntis-Kurs 07b Mathematik, Quelle „Klausur: 1. Klassenarbeit“, Ziel die Klassenarbeit vom 20.11.2026, darunter je Schüler die Note zum Prüfen und der Knopf „12 Noten in WebUntis eintragen“"><figcaption>Vor dem Eintragen sehen und ändern Sie jede Note.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Das Besondere</div><h2>So funktioniert die WebUntis-Übertragung</h2></div>
+    <ol class="schritte">
+      <li><h3>Anmelden</h3><p>WebUntis-Adresse Ihrer Schule und Ihre WebUntis-Zugangsdaten eingeben. Die Adresse merkt sich der Browser, das Passwort gilt nur für diese Sitzung.</p></li>
+      <li><h3>Kurs wählen</h3><p>Das Notenbuch schlägt den passenden WebUntis-Kurs vor. Für eine neue Klasse kommen Schülerliste und eingetragene Klassenarbeiten gleich mit.</p></li>
+      <li><h3>Auswählen und prüfen</h3><p>Was übertragen wird (z. B. eine Klausur oder den SoMi-Schnitt) und wohin in WebUntis. Die Vorschau zeigt jede Note; einzelne lassen sich ändern oder abwählen.</p></li>
+      <li><h3>Eintragen und kontrollieren</h3><p>Ein Knopf trägt die Noten ein, danach gleicht das Notenbuch mit der Notenmatrix in WebUntis ab.</p></li>
+    </ol>
+    <p class="ehrlich">WebUntis bietet dafür keine offizielle Schnittstelle. Ändert WebUntis seine Oberfläche, kann die Übertragung kurz ausfallen.</p>
+  </div>
+</section>
+
+<section class="section section--paper2">
+  <div class="container">
+    <div class="schutz">
+      <h2>Datenschutz</h2>
+      <p>Ihre Noten bleiben in Ihrem Browser, nicht auf unserem Server. Es gibt keinen Abgleich über Geräte; für ein anderes Gerät nutzen Sie die Sicherung als Datei.</p>
+      <p>Für die WebUntis-Übertragung laufen Benutzername und Passwort durch eine kleine Brücke auf unserem Server zu WebUntis. Die Brücke speichert und protokolliert nichts.</p>
+      <p>Mehr dazu in der <a href="/impressum.html#datenschutz">Datenschutzerklärung</a>.</p>
+    </div>
+    <p style="margin-top:34px;"><a href="https://notenbuch.endlich-feierabend-ki.de" class="btn btn--primary btn--lg">Notenbuch öffnen <svg><use href="#i-arrow"/></svg></a></p>
+  </div>
+</section>
+
+<footer class="ef-footer">
+  <div class="container">
+    <div class="ef-footer__grid">
+      <div>
+        <div class="ef-footer__brand"><img src="/assets/logo-mark.svg" alt=""><span class="ef-logo__wm">endlich feierabend</span></div>
+        <p>KI-Fortbildungen für Lehrkräfte im DACH-Raum. Systematisch, praxisnah und DSGVO-konform.</p>
+        <p style="margin-top:18px;"><strong style="color:#fff;">René Bohm</strong><br>Mathe- &amp; Informatiklehrer in NRW · KI-Fortbildner</p>
+        <p style="margin-top:14px;"><a class="ig" href="https://instagram.com/endlich.feierabend.mit.ki" target="_blank"><svg style="width:16px;height:16px;"><use href="#i-ig"/></svg> @endlich.feierabend.mit.ki</a></p>
+      </div>
+      <div>
+        <h4>Angebote</h4>
+        <ul class="ef-footer__links">
+          <li><a href="/kurse/">Kurse</a></li>
+          <li><a href="/notenbuch.html">Notenbuch</a></li>
+          <li><a href="/assistenten.html">KI-Assistenten</a></li>
+          <li><a href="/ki-kickstart.html">KI-Kickstart PDF</a></li>
+          <li><a href="/workshops.html">Workshops</a></li>
+          <li><a href="/erstgespraech.html">Schulleitungen</a></li>
+          <li><a href="/ueber-mich.html">Über mich</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul class="ef-footer__links">
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/impressum.html#datenschutz">Datenschutz</a></li>
+          <li><a href="/impressum.html#agb">AGB</a></li>
+          <li><a href="/impressum.html#widerruf">Widerruf</a></li>
+          <li><a href="/vertraege-kuendigen.html">Verträge hier kündigen</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ef-footer__bottom">
+      <span>© 2026 René Bohm · Endlich Feierabend</span>
+      <span>Mit Sorgfalt gebaut in NRW.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const burger=document.getElementById('burger'),nav=document.getElementById('nav');
+  burger.addEventListener('click',()=>nav.classList.toggle('open'));
+  document.addEventListener('click',e=>{if(!e.target.closest('.ef-nav'))nav.classList.remove('open');});
+</script>
+</body>
+</html>
