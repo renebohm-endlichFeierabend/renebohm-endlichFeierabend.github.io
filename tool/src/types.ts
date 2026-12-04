@@ -56,7 +56,7 @@ export interface Class {
 export interface Todo {
   id: string;
   text: string;
-  category: 'school' | 'business';
+  category: 'school' | 'business';   // 'business' wird als „Privat“ angezeigt (seit 2026-12-04), Wert bleibt wegen gespeicherter Daten
   priority: 'high' | 'medium' | 'low';
   dueDate: string | null;
   withReminder: boolean;

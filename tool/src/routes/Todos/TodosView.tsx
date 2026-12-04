@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, Check, CheckSquare, Calendar, Bell, School, Briefcase, Square } from 'lucide-react';
+import { Plus, Trash2, Check, CheckSquare, Calendar, Bell, School, House, Square } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../../components/Header';
 import { useStore } from '../../data/store';
@@ -115,7 +115,7 @@ export default function TodosView() {
           onClick={() => setCategory('business')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium min-h-[44px] ${category === 'business' ? 'bg-white text-stone-800 shadow-sm' : 'text-stone-500'}`}
         >
-          <Briefcase size={16} />Business
+          <House size={16} />Privat
         </button>
       </div>
 
