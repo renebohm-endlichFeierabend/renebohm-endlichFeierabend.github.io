@@ -723,3 +723,34 @@ def test_rechtstexte_neu():
     assert "Digistore" not in seite and "inkl. MwSt" not in seite and "Mehrwertsteuer" not in seite
     assert "§ 19 Abs. 1 UStG" in seite and "Stripe Payments Europe" in seite and 'id="kursshop"' in seite
     assert "mindestens jedoch für drei Jahre" in seite and "Muster-Widerrufsformular" in seite
+
+
+# --------------------------------------------------------------------------- Kursliste fürs Notenbuch, Kursseiten (bohm 2026-12-04)
+
+def test_kursliste_cors_nur_fuer_notenbuch_und_kursfelder(shop):
+    r = shop.c.get("/api/kauf/produkte", headers={"Origin": "https://notenbuch.endlich-feierabend-ki.de"})
+    assert r.headers.get("access-control-allow-origin") == "https://notenbuch.endlich-feierabend-ki.de"
+    assert "access-control-allow-credentials" not in r.headers and "Origin" in r.headers.get("vary", "")
+    fremd = shop.c.get("/api/kauf/produkte", headers={"Origin": "https://example.org"})
+    assert "access-control-allow-origin" not in fremd.headers
+    d = r.json()
+    k = {p["produkt"]: p for p in d["kaufbar"]}
+    assert k["klausuren-mit-ki"]["dauer"] and k["klausuren-mit-ki"]["inhalt"] and k["klausuren-mit-ki"]["seite"] == "/kurse/klausuren-mit-ki.html"
+    assert k["paket-alle-5"]["inhalt"][-1] == "Unterricht planen mit KI" and k["paket-alle-5"]["seite"] == ""
+
+
+def test_kursseiten_passen_zur_konfiguration(shop):
+    """Jede sichtbare Kursseite existiert, nennt Titel, Preis und Buchungslink und enthält keine internen Markierungen."""
+    wurzel = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(wurzel, "kurse", "index.html"), encoding="utf-8") as f:
+        liste = f.read()
+    for key, p in shop.k.produkte().items():
+        if not p.get("sichtbar", True) or not p.get("seite"):
+            continue
+        with open(os.path.join(wurzel, p["seite"].lstrip("/")), encoding="utf-8") as f:
+            seite = f.read()
+        assert p["titel"] in seite and f"/api/kauf/bestellen?produkt={key}" in seite
+        assert shop.k.euro(p["preis_cent"]) in seite
+        assert "[E]" not in seite and "[U]" not in seite and "[B]" not in seite
+        assert all(m in seite for m in p["inhalt"])
+        assert f'id="{key}"' in liste and f'href="{p["seite"]}"' in liste

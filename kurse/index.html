@@ -26,6 +26,7 @@
   .kurs .preis small{font-family:var(--body);font-weight:500;font-size:15px;color:var(--text-soft);margin-left:4px;}
   .kurs .ticks li{font-size:15.5px;}
   .kurs .btn{align-self:flex-start;}
+  .kurs .mehr,.frei .mehr{color:var(--ink);font-weight:600;font-size:15.5px;}
 
   .frei{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;background:var(--gruen-tint);
     border:1px solid #C9E3D2;border-radius:var(--r-lg);padding:30px 34px;}
@@ -71,6 +72,7 @@
       <li><a href="/workshops.html">Workshops</a></li>
       <li><a href="/erstgespraech.html">Schulleitungen</a></li>
       <li><a href="/kurse/" class="active">Kurse</a></li>
+      <li><a href="/notenbuch.html">Notenbuch</a></li>
       <li><a href="/ueber-mich.html">Über mich</a></li>
     </ul>
     <div class="ef-nav__right">
@@ -107,7 +109,7 @@
     </div>
     <!-- Statischer Rückfall ohne JavaScript; mit JavaScript ersetzt durch /api/kauf/produkte -->
     <div class="grid grid-2" id="kaufbar">
-      <article class="card kurs"><span class="badge">Sie sparen 33&nbsp;€</span>
+      <article class="card kurs" id="paket-alle-5"><span class="badge">Sie sparen 33&nbsp;€</span>
         <div class="tags"><span class="tag tag--gruen">Paket</span></div>
         <h3>Alle 5 Kurse im Paket</h3>
         <p>Moodle-Kurse mit KI bauen, Differenzieren, Elternbriefe, Klausuren und Erwartungshorizonte sowie Unterricht planen mit KI zusammen. Einmal zahlen, dauerhaft Zugang zu allen fünf Kursen im Moodle.</p>
@@ -119,7 +121,7 @@
         <div class="preis">55,00&nbsp;€<small>einmalig</small></div>
         <a href="/api/kauf/bestellen?produkt=paket-alle-5" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
-      <article class="card kurs">
+      <article class="card kurs" id="moodle-kurse-mit-ki">
         <div class="tags"><span class="tag tag--ink">Einzelkurs</span></div>
         <h3>Moodle-Kurse mit KI bauen</h3>
         <p>Ein fertiger Moodle-Abschnitt zu einem Thema Ihres Unterrichts: Erklärseite, Test mit Rückmeldung und interaktive H5P-Übung, mit ChatGPT oder Claude erstellt und in Ihr Moodle importiert. Dazu Prompt-Vorlage und Prüfliste für den nächsten Abschnitt. Ca. 2,5 bis 3 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
@@ -128,9 +130,10 @@
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
         </ul>
         <div class="preis">29,00&nbsp;€<small>einmalig</small></div>
+        <a href="/kurse/moodle-kurse-mit-ki.html" class="mehr">Mehr zum Kurs</a>
         <a href="/api/kauf/bestellen?produkt=moodle-kurse-mit-ki" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
-      <article class="card kurs">
+      <article class="card kurs" id="differenzieren-mit-ki">
         <div class="tags"><span class="tag tag--ink">Einzelkurs</span></div>
         <h3>Ein Arbeitsblatt, drei Niveaus – differenzieren mit KI</h3>
         <p>Aus Ihrem eigenen Arbeitsblatt werden drei Niveaus mit gleichem Lernziel, dazu gestufte Tippkarten und ein Lösungsblatt. Für alle Fächer, ca. 90 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
@@ -139,9 +142,10 @@
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
         </ul>
         <div class="preis">12,00&nbsp;€<small>einmalig</small></div>
+        <a href="/kurse/differenzieren-mit-ki.html" class="mehr">Mehr zum Kurs</a>
         <a href="/api/kauf/bestellen?produkt=differenzieren-mit-ki" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
-      <article class="card kurs">
+      <article class="card kurs" id="elternbriefe-einfache-sprache">
         <div class="tags"><span class="tag tag--ink">Einzelkurs</span></div>
         <h3>Elternbriefe und einfache Sprache mit KI</h3>
         <p>Ihr nächster Elternbrief klar formuliert und in einfacher Sprache, mit Prüfpunkten für Übersetzungen und einer eigenen Prompt-Vorlage. Ca. 60 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
@@ -150,9 +154,10 @@
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
         </ul>
         <div class="preis">9,00&nbsp;€<small>einmalig</small></div>
+        <a href="/kurse/elternbriefe-einfache-sprache.html" class="mehr">Mehr zum Kurs</a>
         <a href="/api/kauf/bestellen?produkt=elternbriefe-einfache-sprache" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
-      <article class="card kurs">
+      <article class="card kurs" id="klausuren-mit-ki">
         <div class="tags"><span class="tag tag--ink">Einzelkurs</span></div>
         <h3>Klausuren und Erwartungshorizonte mit KI</h3>
         <p>Ihre nächste Klausur mit Aufgaben über die Anforderungsbereiche I–III, Erwartungshorizont und Notentabelle nach den Absprachen Ihrer Fachschaft. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
@@ -161,9 +166,10 @@
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
         </ul>
         <div class="preis">19,00&nbsp;€<small>einmalig</small></div>
+        <a href="/kurse/klausuren-mit-ki.html" class="mehr">Mehr zum Kurs</a>
         <a href="/api/kauf/bestellen?produkt=klausuren-mit-ki" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
-      <article class="card kurs">
+      <article class="card kurs" id="unterricht-planen-mit-ki">
         <div class="tags"><span class="tag tag--ink">Einzelkurs</span></div>
         <h3>Unterricht planen mit KI</h3>
         <p>Ein Reihenplan für Ihre nächsten Wochen, daraus eine Stundenskizze in 10 Minuten, geprüftes Material für die Stunde und eine Vertretungsvorlage, die Sie im Krankheitsfall in fünf Minuten verschicken. Mit Plugin für Claude oder ChatGPT oder mit Vorlage zum Kopieren. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
@@ -172,6 +178,7 @@
           <li><span class="tick"><svg><use href="#i-check"/></svg></span>Dauerhaft, ohne Abo</li>
         </ul>
         <div class="preis">19,00&nbsp;€<small>einmalig</small></div>
+        <a href="/kurse/unterricht-planen-mit-ki.html" class="mehr">Mehr zum Kurs</a>
         <a href="/api/kauf/bestellen?produkt=unterricht-planen-mit-ki" class="btn btn--primary">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
       </article>
     </div>
@@ -218,6 +225,7 @@
         <h4>Angebote</h4>
         <ul class="ef-footer__links">
           <li><a href="/kurse/">Kurse</a></li>
+          <li><a href="/notenbuch.html">Notenbuch</a></li>
           <li><a href="/assistenten.html">KI-Assistenten</a></li>
           <li><a href="/ki-kickstart.html">KI-Kickstart PDF</a></li>
           <li><a href="/workshops.html">Workshops</a></li>
@@ -253,7 +261,7 @@
       if(frei.length){
         document.getElementById('frei-liste').innerHTML=frei.map(f=>`<div class="frei" style="margin-bottom:20px;"><div>
           <span class="tag tag--gruen">Kostenlos</span><h3 style="margin-top:12px;">${esc(f.titel)}</h3>
-          <p>${esc(f.beschreibung)}</p></div>
+          <p>${esc(f.beschreibung)}</p>${f.seite?`<p style="margin-top:8px;"><a href="${esc(f.seite)}" class="mehr">Mehr zum Kurs</a></p>`:''}</div>
           <a href="${esc(f.link)}" class="btn btn--primary">Kostenlos starten ${pfeil}</a></div>`).join('');
         document.getElementById('frei-bereich').hidden=false;
         document.getElementById('buchen-kopf').style.marginTop='72px';
@@ -261,12 +269,13 @@
       const k=d.kaufbar||[];
       document.getElementById('kaufbar').innerHTML=k.length?k.map(p=>{
         const abo=p.art==='abo', paket=!!p.paket;
-        return `<article class="card kurs">${abo?'<span class="badge">Alle Kurse</span>':''}${paket&&p.ersparnis?`<span class="badge">Sie sparen ${esc(p.ersparnis)}</span>`:''}
+        return `<article class="card kurs" id="${esc(p.produkt)}">${abo?'<span class="badge">Alle Kurse</span>':''}${paket&&p.ersparnis?`<span class="badge">Sie sparen ${esc(p.ersparnis)}</span>`:''}
           <div class="tags"><span class="tag ${abo?'tag--amber':paket?'tag--gruen':'tag--ink'}">${abo?'Abo':paket?'Paket':'Einzelkurs'}</span>${p.platzhalter?'<span class="tag tag--rot">Platzhalter</span>':''}</div>
           <h3>${esc(p.titel)}</h3><p>${esc(p.beschreibung)}</p>${p.hinweis?`<p class="muted" style="font-size:14px;">${esc(p.hinweis)}</p>`:''}
           <ul class="ticks"><li>${haken}Zugang sofort nach der Zahlung</li>
           <li>${haken}${abo?'Jederzeit zum Ende des Abrechnungszeitraums kündbar':'Dauerhaft, ohne Abo'}</li></ul>
           <div class="preis">${esc(p.preis).replace(' ','&nbsp;')}<small>${esc(p.preis_zusatz)}</small></div>
+          ${p.seite?`<a href="${esc(p.seite)}" class="mehr">Mehr zum Kurs</a>`:''}
           <a href="${esc(p.link)}" class="btn btn--primary">${abo?'Abo abschließen':'Jetzt buchen'} ${pfeil}</a></article>`;
       }).join(''):'<p class="muted">Gerade sind keine Kurse buchbar. Schauen Sie bald wieder vorbei.</p>';
     }).catch(()=>{});

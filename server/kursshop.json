@@ -17,7 +17,14 @@
         "unterricht-planen-mit-ki"
       ],
       "paket_hinweis": "Sie haben schon Kurse aus dem Paket? Dann sind die fehlenden Kurse einzeln vielleicht günstiger. Eine Anrechnung gibt es derzeit nicht.",
-      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_5"
+      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_5",
+      "inhalt": [
+        "Moodle-Kurse mit KI bauen",
+        "Ein Arbeitsblatt, drei Niveaus – differenzieren mit KI",
+        "Elternbriefe und einfache Sprache mit KI",
+        "Klausuren und Erwartungshorizonte mit KI",
+        "Unterricht planen mit KI"
+      ]
     },
     "paket-alle-4": {
       "art": "einzelkurs",
@@ -33,7 +40,13 @@
         "klausuren-mit-ki"
       ],
       "paket_hinweis": "Sie haben schon einen der Kurse? Das Paket kostet trotzdem 45 €, eine Anrechnung gibt es derzeit nicht.",
-      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_4"
+      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_4",
+      "inhalt": [
+        "Moodle-Kurse mit KI bauen",
+        "Ein Arbeitsblatt, drei Niveaus – differenzieren mit KI",
+        "Elternbriefe und einfache Sprache mit KI",
+        "Klausuren und Erwartungshorizonte mit KI"
+      ]
     },
     "paket-alle-3": {
       "art": "einzelkurs",
@@ -48,7 +61,12 @@
         "elternbriefe-einfache-sprache"
       ],
       "paket_hinweis": "Sie haben schon einen der Kurse? Das Paket kostet trotzdem 39 €, eine Anrechnung gibt es derzeit nicht.",
-      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_3"
+      "stripe_preis_env": "STRIPE_PRICE_PAKET_ALLE_3",
+      "inhalt": [
+        "Moodle-Kurse mit KI bauen",
+        "Ein Arbeitsblatt, drei Niveaus – differenzieren mit KI",
+        "Elternbriefe und einfache Sprache mit KI"
+      ]
     },
     "moodle-kurse-mit-ki": {
       "art": "einzelkurs",
@@ -58,7 +76,16 @@
       "beschreibung": "Ein fertiger Moodle-Abschnitt zu einem Thema Ihres Unterrichts: Erklärseite, Test mit Rückmeldung und interaktive H5P-Übung, mit ChatGPT oder Claude erstellt und in Ihr Moodle importiert. Dazu Prompt-Vorlage und Prüfliste für den nächsten Abschnitt. Ca. 2,5 bis 3 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.",
       "preis_cent": 2900,
       "moodle_kurs_id": 31,
-      "stripe_preis_env": "STRIPE_PRICE_MOODLE_KURSE_MIT_KI"
+      "stripe_preis_env": "STRIPE_PRICE_MOODLE_KURSE_MIT_KI",
+      "dauer": "ca. 2,5–3 Stunden",
+      "inhalt": [
+        "Vom Ende her planen",
+        "Erklärseite mit KI",
+        "Test mit KI",
+        "H5P-Übung mit KI",
+        "Prüfen und verbessern"
+      ],
+      "seite": "/kurse/moodle-kurse-mit-ki.html"
     },
     "differenzieren-mit-ki": {
       "art": "einzelkurs",
@@ -68,7 +95,15 @@
       "beschreibung": "Aus Ihrem eigenen Arbeitsblatt werden drei Niveaus mit gleichem Lernziel, dazu gestufte Tippkarten und ein Lösungsblatt. Für alle Fächer, ca. 90 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.",
       "preis_cent": 1200,
       "moodle_kurs_id": 36,
-      "stripe_preis_env": "STRIPE_PRICE_KURS_DIFFERENZIEREN"
+      "stripe_preis_env": "STRIPE_PRICE_KURS_DIFFERENZIEREN",
+      "dauer": "gut 2 Stunden",
+      "inhalt": [
+        "Differenzierung, die trägt",
+        "Drei Niveaus erzeugen",
+        "Gestufte Hilfen und Lösungen",
+        "Prüfen und in Form bringen"
+      ],
+      "seite": "/kurse/differenzieren-mit-ki.html"
     },
     "elternbriefe-einfache-sprache": {
       "art": "einzelkurs",
@@ -78,7 +113,14 @@
       "beschreibung": "Ihr nächster Elternbrief klar formuliert und in einfacher Sprache, mit Prüfpunkten für Übersetzungen und einer eigenen Prompt-Vorlage. Ca. 60 Minuten. Einmal zahlen, dauerhaft Zugang im Moodle.",
       "preis_cent": 900,
       "moodle_kurs_id": 37,
-      "stripe_preis_env": "STRIPE_PRICE_KURS_ELTERNBRIEFE"
+      "stripe_preis_env": "STRIPE_PRICE_KURS_ELTERNBRIEFE",
+      "dauer": "ca. 60–70 Minuten",
+      "inhalt": [
+        "Klar schreiben",
+        "Einfache Sprache",
+        "Übersetzen und als Vorlage sichern"
+      ],
+      "seite": "/kurse/elternbriefe-einfache-sprache.html"
     },
     "klausuren-mit-ki": {
       "art": "einzelkurs",
@@ -88,7 +130,16 @@
       "beschreibung": "Ihre nächste Klausur mit Aufgaben über die Anforderungsbereiche I–III, Erwartungshorizont und Notentabelle nach den Absprachen Ihrer Fachschaft. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.",
       "preis_cent": 1900,
       "moodle_kurs_id": 39,
-      "stripe_preis_env": "STRIPE_PRICE_KURS_KLAUSUREN"
+      "stripe_preis_env": "STRIPE_PRICE_KURS_KLAUSUREN",
+      "dauer": "gut 2,5 Stunden",
+      "inhalt": [
+        "Vorbereitung: Steckbrief und Vorgaben",
+        "Aufgaben erstellen",
+        "Erwartungshorizont und Notentabelle",
+        "Prüfen, selbst lösen, kennzeichnen",
+        "Korrektur entlasten, nicht ersetzen"
+      ],
+      "seite": "/kurse/klausuren-mit-ki.html"
     },
     "unterricht-planen-mit-ki": {
       "art": "einzelkurs",
@@ -98,7 +149,15 @@
       "beschreibung": "Ein Reihenplan für Ihre nächsten Wochen, daraus eine Stundenskizze in 10 Minuten, geprüftes Material für die Stunde und eine Vertretungsvorlage, die Sie im Krankheitsfall in fünf Minuten verschicken. Mit Plugin für Claude oder ChatGPT oder mit Vorlage zum Kopieren. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.",
       "preis_cent": 1900,
       "moodle_kurs_id": 43,
-      "stripe_preis_env": "STRIPE_PRICE_KURS_UNTERRICHT_PLANEN"
+      "stripe_preis_env": "STRIPE_PRICE_KURS_UNTERRICHT_PLANEN",
+      "dauer": "ca. 2 Stunden",
+      "inhalt": [
+        "Die Reihe planen",
+        "Die Stundenskizze in 10 Minuten",
+        "Material passend zur Lerngruppe",
+        "Vertretung und Nachsteuern"
+      ],
+      "seite": "/kurse/unterricht-planen-mit-ki.html"
     },
     "abo-alle-kurse": {
       "art": "abo",
@@ -117,12 +176,26 @@
     {
       "titel": "ChatGPT für Einsteiger",
       "beschreibung": "Der kostenlose Einstieg in 45 Minuten, komplett am Handy: Konto sicher einrichten, ein Prompt-Muster für gute Antworten, drei Aufgaben aus dem Schulalltag und wo KI sich irrt.",
-      "moodle_kurs_id": 38
+      "moodle_kurs_id": 38,
+      "dauer": "ca. 45–60 Minuten",
+      "inhalt": [
+        "Konto und Einstellungen",
+        "Der erste gute Prompt",
+        "Prüfen und Grenzen"
+      ],
+      "seite": "/kurse/chatgpt-einstieg.html"
     },
     {
       "titel": "Ihr KI-Arbeitsplatz",
       "beschreibung": "Der kostenlose zweite Schritt, ca. 60 bis 75 Minuten: ein Projekt für eine Ihrer Lerngruppen in Claude oder ChatGPT, mit Anweisungen, anonymer Beschreibung der Gruppe und Ihrer Stilvorlage. Danach reicht ein Satz für passendes Material.",
-      "moodle_kurs_id": 40
+      "moodle_kurs_id": 40,
+      "dauer": "ca. 60–75 Minuten",
+      "inhalt": [
+        "Warum ein Projekt",
+        "Einrichten",
+        "Testen und nachschärfen"
+      ],
+      "seite": "/kurse/ki-arbeitsplatz.html"
     }
   ]
 }

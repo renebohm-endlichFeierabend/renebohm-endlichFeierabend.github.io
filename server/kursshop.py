@@ -944,6 +944,11 @@ Mit dieser E-Mail-Adresse wird Ihr Zugang im Moodle angelegt.</p>
     return w.seite("Bestellung", inhalt, status)
 
 
+# Herkunft, die die Kursliste lesen darf (Kursübersicht im EF-Notenbuch, Auftrag bohm 2026-12-04); nur GET, keine Cookies
+KURSLISTE_HERKUNFT = tuple(h.strip() for h in os.environ.get(
+    "KURSLISTE_HERKUNFT", "https://notenbuch.endlich-feierabend-ki.de").split(",") if h.strip())
+
+
 def einbinden(app: FastAPI) -> None:
     begrenzer_kauf, begrenzer_kuendigen = w.Begrenzer(), w.Begrenzer()
     with closing(db()) as con:
@@ -954,9 +959,15 @@ def einbinden(app: FastAPI) -> None:
                        "Bitte schauen Sie bald wieder vorbei.</p><p><a href=\"/kurse/\">Zur Kursübersicht</a></p>", 503)
 
     @app.get("/api/kauf/produkte")
-    def produktliste():
-        """Für /kurse/: welche Kurse gerade angezeigt werden (Schalter wirken ohne Neubau der Seite)."""
+    def produktliste(request: Request):
+        """Für /kurse/ und die Kursübersicht im EF-Notenbuch: welche Kurse gerade angezeigt werden (Schalter wirken ohne Neubau
+        der Seite). Mit `dauer`, `inhalt` und `seite` (aus der Kurswerkstatt, `server/kursseiten.py`). CORS nur für die Herkunft
+        des Notenbuchs (`KURSLISTE_HERKUNFT`), ohne Cookies."""
         m = moodle_url().rstrip("/")
+        kopf = {"Cache-Control": "no-cache", "Vary": "Origin"}
+        if request.headers.get("origin", "") in KURSLISTE_HERKUNFT:
+            kopf["Access-Control-Allow-Origin"] = request.headers["origin"]
+        zusatz = lambda x: {"dauer": x.get("dauer", ""), "inhalt": list(x.get("inhalt", [])), "seite": x.get("seite", "")}  # noqa: E731
         return JSONResponse({
             "buchung_offen": shop_bereit(),
             "kaufbar": [{"produkt": k, "art": p["art"], "titel": p["titel"], "beschreibung": p["beschreibung"],
@@ -966,11 +977,11 @@ def einbinden(app: FastAPI) -> None:
                          "paket": bool(p.get("enthaelt")),
                          "ersparnis": euro(ersparnis_cent(p)).replace(",00", "") if ersparnis_cent(p) else "",
                          "hinweis": p.get("paket_hinweis", ""),
-                         "link": f"/api/kauf/bestellen?produkt={k}"}
+                         "link": f"/api/kauf/bestellen?produkt={k}", **zusatz(p)}
                         for k, p in sorted(kaufbar().items(), key=lambda kp: not kp[1].get("enthaelt"))],
             "kostenlos": [{"titel": f["titel"], "beschreibung": f["beschreibung"],
-                           "link": f"{m}/course/view.php?id={f['moodle_kurs_id']}"} for f in kostenlose_kurse()],
-        }, headers={"Cache-Control": "no-cache"})
+                           "link": f"{m}/course/view.php?id={f['moodle_kurs_id']}", **zusatz(f)} for f in kostenlose_kurse()],
+        }, headers=kopf)
 
     @app.get("/api/kauf/bestellen")
     def bestellen_seite(produkt: str = ""):
