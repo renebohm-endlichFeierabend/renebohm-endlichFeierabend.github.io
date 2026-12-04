@@ -1,4 +1,4 @@
-import { GraduationCap, CheckSquare, Settings, ChevronRight, Cloud, CalendarClock, Moon } from 'lucide-react';
+import { GraduationCap, CheckSquare, Settings, ChevronRight, Cloud, CalendarClock, Moon, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 import { useStore } from '../data/store';
@@ -119,6 +119,12 @@ export default function Home() {
             {openTodos > 99 ? '99+' : openTodos}
           </div>
         ) : undefined}
+      />
+      <ModuleCard
+        icon={<Users size={22} className="text-stone-700" />}
+        title="Klassenlehrer*in"
+        subtitle="Kommt bald"
+        onClick={() => navigate('/klassenlehrer')}
       />
       <ModuleCard
         icon={<Moon size={22} className="text-stone-700" />}

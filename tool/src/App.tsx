@@ -20,12 +20,14 @@ import ExamPlanner from './routes/Exams/ExamPlanner';
 import FeierabendCheck from './routes/Feierabend/FeierabendCheck';
 import TodosView from './routes/Todos/TodosView';
 import DriveSyncSettings from './routes/Settings/DriveSync';
+import Klassenlehrer from './routes/Klassenlehrer';
 
 function AppRoutes() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/klassenlehrer" element={<Klassenlehrer />} />
         <Route path="/grades" element={<ClassesView />} />
         <Route path="/grades/import" element={<WebUntisImport />} />
         <Route path="/grades/webuntis-klassen" element={<WebUntisKlassen />} />
