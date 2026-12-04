@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klausuren und Erwartungshorizonte mit KI · Endlich Feierabend</title>
+<meta name="description" content="Ihre nächste Klausur mit Aufgaben über die Anforderungsbereiche I–III, Erwartungshorizont und Notentabelle nach den Absprachen Ihrer Fachschaft. Ca. 2 Stun">
+<link rel="icon" href="/assets/logo-mark.svg">
+<link rel="stylesheet" href="/assets/ef.css">
+<!-- erzeugt von server/kursseiten.py aus kursshop.json und der Kurswerkstatt, nicht von Hand ändern -->
+<style>
+  .page-hero{background:linear-gradient(160deg,#0B2240,#0D3A6B);color:var(--on-dark);padding:72px 0 64px;}
+  .page-hero h1{color:#fff;} .page-hero .lead{color:var(--on-dark-soft);margin:18px 0 26px;max-width:680px;}
+  .page-hero .fakten{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;}
+  .page-hero .fakten span{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-size:15px;}
+  .ziel{background:var(--gruen-tint);border:1px solid #C9E3D2;border-radius:var(--r-lg);padding:26px 30px;}
+  .ziel h2{color:var(--gruen-deep);font-size:24px;margin-bottom:8px;} .ziel p{margin:0;color:#2C5A3E;}
+  .module{counter-reset:m;list-style:none;padding:0;margin:0;display:grid;gap:14px;}
+  .module li{counter-increment:m;background:var(--card,#fff);border:1px solid var(--line,#E7DFCF);border-radius:var(--r-lg);
+    padding:18px 22px 18px 64px;position:relative;}
+  .module li::before{content:counter(m);position:absolute;left:20px;top:18px;width:30px;height:30px;border-radius:50%;
+    background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .module h3{font-size:19px;margin:0 0 4px;} .module p{margin:0;color:var(--text-soft);font-size:15.5px;}
+  .buchen{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:34px;}
+  .buchen .preis{font-family:var(--display);font-weight:800;font-size:30px;color:var(--ink);}
+  .zurueck{display:inline-block;margin-top:26px;color:var(--ink);font-weight:600;}
+  @media (max-width:680px){.page-hero{padding:56px 0 48px;} .ziel{padding:22px;} .module li{padding:16px 18px 16px 58px;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<nav class="ef-nav">
+  <div class="ef-nav__in">
+    <a href="/index.html" class="ef-logo">
+      <img src="/assets/logo-mark.svg" alt="">
+      <span class="ef-logo__wm">endlich feierabend<small>KI für Lehrkräfte</small></span>
+    </a>
+    <ul class="ef-nav__menu" id="nav">
+      <li><a href="/index.html">Start</a></li>
+      <li><a href="/workshops.html">Workshops</a></li>
+      <li><a href="/erstgespraech.html">Schulleitungen</a></li>
+      <li><a href="/kurse/" class="active">Kurse</a></li>
+      <li><a href="/ueber-mich.html">Über mich</a></li>
+    </ul>
+    <div class="ef-nav__right">
+      <a href="/ki-kickstart.html" class="btn btn--primary">KI-Kickstart</a>
+      <button class="ef-burger" id="burger" aria-label="Menü"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="eyebrow on-dark">Online-Kurs im Moodle</div>
+    <h1>Klausuren und Erwartungshorizonte mit KI</h1>
+    <p class="lead">Ihre nächste Klausur mit Aufgaben über die Anforderungsbereiche I–III, Erwartungshorizont und Notentabelle nach den Absprachen Ihrer Fachschaft. Ca. 2 Stunden. Einmal zahlen, dauerhaft Zugang im Moodle.</p>
+    <div class="fakten"><span>gut 2,5 Stunden</span><span>19,00 € einmalig</span><span>Im Moodle, im eigenen Tempo</span></div>
+    <a href="/api/kauf/bestellen?produkt=klausuren-mit-ki" class="btn btn--primary btn--lg">Jetzt buchen <svg><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <div class="ziel"><h2>Am Ende haben Sie …</h2><p>… <strong>eine eigene Klausur bzw. Klassenarbeit</strong> für Ihre nächste Reihe: Aufgaben über die Anforderungsbereiche I–III mit passenden Operatoren, einen <strong>Erwartungshorizont</strong> mit Punkten und eine <strong>Notentabelle</strong> nach den Absprachen Ihrer Fachschaft, von Ihnen geprüft. Es hat geklappt, wenn Sie die Arbeit so abgeben würden.</p></div>
+    <p class="muted" style="margin-top:18px;"><strong>Geräte:</strong> Lesen und Selbsttests am Handy; die Klausur am Rechner.</p>
+    <div class="section-head" style="margin-top:48px;"><div class="eyebrow">Was drin ist</div><h2>Die Module</h2></div>
+    <ol class="module">
+      <li><h3>Vorbereitung: Steckbrief und Vorgaben</h3><p>Die KI plant nur so gut wie die Vorgaben, die sie bekommt: erst Steckbrief, Operatoren und Absprachen, dann Aufgaben.</p></li>
+      <li><h3>Aufgaben erstellen</h3><p>Aufgaben entstehen in Etappen: in MINT erst die Standardaufgaben, dann die Anwendungsaufgabe; in Sprachen und Gesellschaftswissenschaften erst der geprüfte Text, dann die Aufgaben.</p></li>
+      <li><h3>Erwartungshorizont und Notentabelle</h3><p>Ein guter Erwartungshorizont nennt Teilleistungen und lässt Alternativen zu; die Notentabelle folgt dem Schlüssel Ihrer Fachschaft, nicht dem der KI.</p></li>
+      <li><h3>Prüfen, selbst lösen, kennzeichnen</h3><p>Bevor die Arbeit in die Klasse geht, prüfen Sie sie mit dem Selbstcheck, lösen sie selbst mit Stoppuhr und halten fest, wobei die KI geholfen hat.</p></li>
+      <li><h3>Korrektur entlasten, nicht ersetzen</h3><p>Die KI nimmt Ihnen Schreibarbeit ab, nicht das Lesen. Jede Arbeit lesen und bewerten Sie selbst.</p></li>
+    </ol>
+    <div class="buchen"><span class="preis">19,00 €</span><a href="/api/kauf/bestellen?produkt=klausuren-mit-ki" class="btn btn--primary btn--lg">Jetzt buchen <svg><use href="#i-arrow"/></svg></a></div>
+    <a class="zurueck" href="/kurse/">← Alle Kurse</a>
+  </div>
+</section>
+
+<footer class="ef-footer">
+  <div class="container">
+    <div class="ef-footer__grid">
+      <div>
+        <div class="ef-footer__brand"><img src="/assets/logo-mark.svg" alt=""><span class="ef-logo__wm">endlich feierabend</span></div>
+        <p>KI-Fortbildungen für Lehrkräfte im DACH-Raum. Systematisch, praxisnah und DSGVO-konform.</p>
+        <p style="margin-top:18px;"><strong style="color:#fff;">René Bohm</strong><br>Mathe- &amp; Informatiklehrer in NRW · KI-Fortbildner</p>
+        <p style="margin-top:14px;"><a class="ig" href="https://instagram.com/endlich.feierabend.mit.ki" target="_blank"><svg style="width:16px;height:16px;"><use href="#i-ig"/></svg> @endlich.feierabend.mit.ki</a></p>
+      </div>
+      <div>
+        <h4>Angebote</h4>
+        <ul class="ef-footer__links">
+          <li><a href="/kurse/">Kurse</a></li>
+          <li><a href="/assistenten.html">KI-Assistenten</a></li>
+          <li><a href="/ki-kickstart.html">KI-Kickstart PDF</a></li>
+          <li><a href="/workshops.html">Workshops</a></li>
+          <li><a href="/erstgespraech.html">Schulleitungen</a></li>
+          <li><a href="/ueber-mich.html">Über mich</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Rechtliches</h4>
+        <ul class="ef-footer__links">
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/impressum.html#datenschutz">Datenschutz</a></li>
+          <li><a href="/impressum.html#agb">AGB</a></li>
+          <li><a href="/impressum.html#widerruf">Widerruf</a></li>
+          <li><a href="/vertraege-kuendigen.html">Verträge hier kündigen</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ef-footer__bottom">
+      <span>© 2026 René Bohm · Endlich Feierabend</span>
+      <span>Mit Sorgfalt gebaut in NRW.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const burger=document.getElementById('burger'),nav=document.getElementById('nav');
+  burger.addEventListener('click',()=>nav.classList.toggle('open'));
+  document.addEventListener('click',e=>{if(!e.target.closest('.ef-nav'))nav.classList.remove('open');});
+</script>
+</body>
+</html>
