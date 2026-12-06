@@ -14,6 +14,13 @@ __DOMAIN__ {
 		X-Frame-Options "SAMEORIGIN"
 		-Server
 	}
+	# Datenschutzerklärung darf nur von der eigenen Moodle-Seite eingebettet werden (Moodle-Zustimmung, bohm 06.12.2026)
+	@impressum path /impressum.html /impressum
+	header @impressum {
+		defer
+		-X-Frame-Options
+		Content-Security-Policy "frame-ancestors 'self' https://moodle.__DOMAIN__"
+	}
 	# Stripe-Webhooks sind größer als Formulare (Signatur und Größenprüfung macht das Backend)
 	handle /api/kauf/stripe {
 		request_body {
