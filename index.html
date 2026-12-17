@@ -7,6 +7,7 @@
 <meta name="description" content="KI-Fortbildungen für Lehrkräfte: Spare 10–12 Stunden pro Woche mit systematischer, DSGVO-konformer KI-Integration. Workshops, Online-Kurs und der KI-Kickstart für Lehrkräfte.">
 <link rel="icon" href="assets/logo-mark.svg">
 <link rel="stylesheet" href="assets/ef.css">
+<link rel="stylesheet" href="assets/bewertungen.css">
 <style>
   /* ---- Home-specific ---- */
   .hero{position:relative;overflow:hidden;
@@ -251,6 +252,14 @@
   </div>
 </section>
 
+<!-- BEWERTUNGEN (seit 2026-12-17): ausgeblendet, bis es mindestens eine Bewertung gibt; Daten assets/bewertungen.json -->
+<section class="section" id="bewertungen" hidden>
+  <div class="container">
+    <div class="section-head"><div class="eyebrow">Das sagen Kolleginnen und Kollegen</div><h2>Bewertungen aus unseren Kursen</h2></div>
+    <div data-bw></div>
+  </div>
+</section>
+
 <!-- ÜBER MICH TEASER -->
 <section class="section">
   <div class="container">
@@ -331,5 +340,6 @@
   burger.addEventListener('click',()=>nav.classList.toggle('open'));
   document.addEventListener('click',e=>{if(!e.target.closest('.ef-nav'))nav.classList.remove('open');});
 </script>
+<script src="assets/bewertungen.js" defer></script>
 </body>
 </html>

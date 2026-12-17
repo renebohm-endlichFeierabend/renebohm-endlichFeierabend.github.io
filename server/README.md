@@ -266,3 +266,13 @@ Klausurkurs einzeln 19 € (`klausuren-mit-ki`, Moodle 39). „Moodle-Kurse mit 
 `STRIPE_PRICE_KURS_UNTERRICHT_PLANEN`). Paket „Alle 5 Kurse“ für 55 € (`paket-alle-5`, Moodle 31, 36, 37, 39, 43,
 `STRIPE_PRICE_PAKET_ALLE_5`, Ersparnis 33 €) ersetzt „Alle 4 Kurse“ (`paket-alle-4`: sichtbar false, bleibt aktiv für
 Webhooks und Erstattungen alter Käufe).
+
+## Bewertungen (seit 2026-12-17)
+
+Startseite Abschnitt `#bewertungen` und Zeile auf den Kurskarten in `/kurse/`, Daten aus `assets/bewertungen.json`
+(`assets/bewertungen.js`, `assets/bewertungen.css`). Bei 0 Bewertungen bleibt alles ausgeblendet; die Note je Kurs erscheint
+erst ab 5 Bewertungen dieses Kurses, die Gesamtnote zählt alle Sterne ohne Auswahl. Aktualisieren: in der Kurswerkstatt
+`bauen/bewertungen.py` (liest die Moodle-Rückmeldebögen), dann hier
+`python server/bewertungen.py ~/bewertungen/bewertungen-JJJJ-MM-TT.json`, prüfen, committen, ausrollen mit `update.sh`.
+In `bewertungen.json` landen nur Zahlen und höchstens 4 selbst freigegebene Sätze (Vorname/Fach/Schulform nur bei
+„Ja, mit Angaben“). Tests: `server/test_bewertungen.py`.
