@@ -1,0 +1,21 @@
+/* Bewertungen aus den Moodle-Kursen (Startseite und /kurse/), Daten aus assets/bewertungen.json */
+.bw-band{background:#fff;border:1px solid var(--line,#E7DFCF);border-radius:var(--r-lg,20px);padding:26px 28px;display:grid;
+  grid-template-columns:260px 1fr;gap:28px;box-shadow:0 2px 8px rgba(11,34,64,.06);}
+.bw-note{font-family:var(--display);font-weight:800;font-size:52px;line-height:1;color:var(--ink,#0B2240);}
+.bw-note small{font-family:var(--body,inherit);font-weight:600;font-size:18px;color:var(--text-soft,#5A6573);}
+.bw-sterne{color:#CE8A2C;font-size:26px;letter-spacing:2px;margin:8px 0 6px;}
+.bw-anzahl{color:var(--text-soft,#5A6573);font-size:15px;}
+.bw-vert{margin-top:14px;font-size:13px;color:var(--text-soft,#5A6573);}
+.bw-vert div{display:grid;grid-template-columns:30px 1fr 26px;gap:8px;align-items:center;margin:4px 0;}
+.bw-vert i{display:block;height:8px;border-radius:999px;background:#F1EBDF;overflow:hidden;}
+.bw-vert i b{display:block;height:100%;background:var(--gruen,#1A6B3C);}
+.bw-stimmen{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0;}
+.bw-stimme{background:var(--paper,#FAF7F1);border:1px solid var(--line,#E7DFCF);border-radius:16px;padding:16px 18px;margin:0;}
+.bw-stimme blockquote{margin:0 0 10px;font-size:15px;line-height:1.5;}
+.bw-stimme figcaption{font-family:var(--mono,monospace);font-weight:600;font-size:11px;line-height:1.3;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--text-soft,#5A6573);}
+.bw-echt{margin-top:18px;font-size:13px;line-height:1.55;color:var(--text-soft,#5A6573);border-top:1px solid var(--line,#E7DFCF);padding-top:14px;}
+.bw-echt strong{color:var(--ink,#0B2240);}
+.bw-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--text-soft,#5A6573);margin:6px 0 10px;}
+.bw-zeile .bw-st{color:#CE8A2C;letter-spacing:1px;} .bw-zeile b{color:var(--ink,#0B2240);}
+@media (max-width:760px){.bw-band,.bw-stimmen{grid-template-columns:1fr;}}

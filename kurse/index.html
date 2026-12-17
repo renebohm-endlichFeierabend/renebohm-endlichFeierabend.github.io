@@ -7,6 +7,7 @@
 <meta name="description" content="Online-Kurse zu KI im Schulalltag: kostenlos starten oder Kurse buchen. Lernen im eigenen Tempo, mit Community für Lehrkräfte.">
 <link rel="icon" href="/assets/logo-mark.svg">
 <link rel="stylesheet" href="/assets/ef.css">
+<link rel="stylesheet" href="/assets/bewertungen.css">
 <!-- Preise und Produkte: server/kursshop.json (der Test server/test_kursshop.py prüft, dass beides zusammenpasst) -->
 <style>
   .page-hero{background:linear-gradient(160deg,#0B2240,#0D3A6B);color:var(--on-dark);
@@ -286,5 +287,6 @@
   burger.addEventListener('click',()=>nav.classList.toggle('open'));
   document.addEventListener('click',e=>{if(!e.target.closest('.ef-nav'))nav.classList.remove('open');});
 </script>
+<script src="/assets/bewertungen.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+{
+ "_hinweis": "erzeugt von server/bewertungen.py aus der Auswertung der Moodle-Rückmeldebögen, nicht von Hand ändern",
+ "stand": "2026-12-17",
+ "bewertungen": 0,
+ "mittel": null,
+ "verteilung": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0
+ },
+ "kurse_mit_bewertung": 0,
+ "min_kurs": 5,
+ "je_produkt": {
+  "moodle-kurse-mit-ki": {
+   "bewertungen": 0,
+   "mittel": null
+  },
+  "differenzieren-mit-ki": {
+   "bewertungen": 0,
+   "mittel": null
+  },
+  "elternbriefe-einfache-sprache": {
+   "bewertungen": 0,
+   "mittel": null
+  },
+  "klausuren-mit-ki": {
+   "bewertungen": 0,
+   "mittel": null
+  },
+  "unterricht-planen-mit-ki": {
+   "bewertungen": 0,
+   "mittel": null
+  }
+ },
+ "stimmen": []
+}
