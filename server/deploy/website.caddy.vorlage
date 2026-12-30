@@ -21,6 +21,20 @@ __DOMAIN__ {
 		-X-Frame-Options
 		Content-Security-Policy "frame-ancestors 'self' https://moodle.__DOMAIN__"
 	}
+	# Einzelne Videos zum Weitergeben per Link: liegen nur auf dem Server unter /srv/website/medien, nicht in diesem öffentlichen
+	# Repo. Kein Zugriffsschutz, nur nicht auffindbar: nirgends verlinken, auch nicht in robots.txt nennen.
+	header /v/* {
+		defer
+		X-Robots-Tag "noindex, nofollow"
+		Cache-Control "private"
+		Referrer-Policy "no-referrer"
+	}
+	handle_path /v/* {
+		root * /srv/website/medien
+		file_server {
+			hide .*
+		}
+	}
 	# Stripe-Webhooks sind größer als Formulare (Signatur und Größenprüfung macht das Backend)
 	handle /api/kauf/stripe {
 		request_body {
